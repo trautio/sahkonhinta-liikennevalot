@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sähkövalo – pörssisähkön hinta</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #171d24;
+    --line: #2a333d;
+    --text: #e6e9ec;
+    --muted: #8b96a1;
+    --green: #22c55e;
+    --yellow: #facc15;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Ubuntu, sans-serif; }
+  /* Flexbox: valo ja graafit vierekkäin kun mahtuvat, muuten graafit rivittyvät valon alle */
+  main { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start;
+    padding: 24px; max-width: 1400px; margin: 0 auto; min-height: 100vh; }
+
+  /* ---------- Liikennevalo ---------- */
+  /* Vierekkäin .right kasvaa (999) ja .left pysyy kapeana; rivittyneenä .left täyttää rivin ja keskittyy */
+  .left { flex: 1 0 260px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .housing { background: #1b1f24; border: 3px solid #2c333b; border-radius: 40px;
+    padding: 22px; display: flex; flex-direction: column; gap: 20px;
+    box-shadow: inset 0 0 30px rgba(0,0,0,.6), 0 10px 30px rgba(0,0,0,.5); }
+  .lamp { width: 150px; height: 150px; border-radius: 50%; position: relative;
+    background: #262b31; box-shadow: inset 0 6px 18px rgba(0,0,0,.7);
+    display: grid; place-items: center; transition: background .4s, box-shadow .4s; }
+  .lamp.red.on    { background: radial-gradient(circle at 40% 35%, #ff8a8a, var(--red) 55%, #9b1c1c);
+    box-shadow: 0 0 50px 10px rgba(239,68,68,.55); }
+  .lamp.yellow.on { background: radial-gradient(circle at 40% 35%, #fff3a0, var(--yellow) 55%, #a16207);
+    box-shadow: 0 0 50px 10px rgba(250,204,21,.5); }
+  .lamp.green.on  { background: radial-gradient(circle at 40% 35%, #a7f3c0, var(--green) 55%, #15803d);
+    box-shadow: 0 0 50px 10px rgba(34,197,94,.5); }
+  .lamp svg.warn { width: 96px; height: 96px; display: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)); }
+  .lamp.warn-yellow svg.warn, .lamp.warn-red svg.warn { display: block; animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(.9); } }
+  @media (prefers-reduced-motion: reduce) { .lamp svg.warn { animation: none !important; } }
+
+  .now-price { text-align: center; }
+  .now-price .value { font-size: 52px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .now-price .unit { font-size: 18px; color: var(--muted); margin-left: 4px; font-weight: 500; }
+  .now-price .label { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .now-price .next { color: var(--muted); font-size: 14px; margin-top: 10px; line-height: 1.5; }
+  .best { width: 100%; max-width: 320px; border: 1px dashed #4ade80; border-radius: 12px; padding: 12px 14px;
+    text-align: center; background: rgba(34,197,94,.07); }
+  .best .title { color: var(--muted); font-size: 13px; }
+  .best .when { font-size: 22px; font-weight: 700; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+  .best .sub { color: var(--muted); font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .best .sub b { color: var(--text); }
+  .legend { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 4px 12px; font-variant-numeric: tabular-nums; }
+  .legend div { display: flex; align-items: center; white-space: nowrap; }
+  .legend svg.tri { width: 11px; height: 10px; margin-right: 4px; flex: none; }
+  .legend span.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+
+  /* ---------- Graafit ---------- */
+  .right { flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .card h2 { margin: 0; font-size: 18px; font-weight: 600; }
+  .card .head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .stats { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .stats b { color: var(--text); font-weight: 600; }
+  .chart { position: relative; }
+  .chart svg { width: 100%; height: 260px; display: block; }
+  .chart .axis text { fill: var(--muted); font-size: 11px; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  .chart .thr { stroke-dasharray: 4 4; stroke-width: 1; opacity: .7; }
+  .tooltip { position: absolute; pointer-events: none; background: #0b0f13; border: 1px solid var(--line);
+    padding: 6px 9px; border-radius: 6px; font-size: 13px; white-space: nowrap; display: none;
+    transform: translate(-50%, -110%); font-variant-numeric: tabular-nums; }
+
+  .countdown { text-align: center; padding: 40px 10px 48px; }
+  .countdown .title { color: var(--muted); font-size: 15px; }
+  .countdown .clock { font-size: 64px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 10px 0; letter-spacing: 2px; }
+  .countdown .sub { color: var(--muted); font-size: 14px; }
+  .error { color: var(--red); font-size: 14px; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; flex: 1 1 100%; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <section class="left">
+    <div class="housing" role="img" id="light" aria-label="Liikennevalo">
+      <div class="lamp red" id="lamp-red">
+        <svg class="warn" viewBox="0 0 100 90" aria-hidden="true">
+          <path id="warn-tri" d="M50 6 L95 84 L5 84 Z" stroke-linejoin="round" stroke-width="7"/>
+          <rect id="warn-bar" x="45" y="32" width="10" height="30" rx="4"/>
+          <circle id="warn-dot" cx="50" cy="73" r="6"/>
+        </svg>
+      </div>
+      <div class="lamp yellow" id="lamp-yellow"></div>
+      <div class="lamp green" id="lamp-green"></div>
+    </div>
+
+    <div class="now-price">
+      <div><span class="value" id="now-value">–</span><span class="unit">snt/kWh</span></div>
+      <div class="label" id="now-label">Haetaan hintaa…</div>
+      <div class="next" id="next-label"></div>
+    </div>
+
+    <div class="best" id="best" hidden>
+      <div class="title" id="best-title">Halvin aloitusaika</div>
+      <div class="when" id="best-when"></div>
+      <div class="sub" id="best-sub"></div>
+    </div>
+
+    <div class="legend" title="Hintarajat, snt/kWh">
+      <div><span class="dot" style="background:var(--green)"></span>≤ 3</div>
+      <div><span class="dot" style="background:var(--yellow)"></span>≤ 8</div>
+      <div><span class="dot" style="background:var(--red)"></span>&gt; 8</div>
+      <div><svg class="tri" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 6 L95 84 L5 84 Z" fill="#ffd400" stroke="#111111" stroke-width="8" stroke-linejoin="round"/><rect x="44" y="30" width="12" height="32" rx="4" fill="#111111"/><circle cx="50" cy="73" r="7" fill="#111111"/></svg>&gt; 10</div>
+      <div><svg class="tri" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 6 L95 84 L5 84 Z" fill="#d40000" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/><rect x="44" y="30" width="12" height="32" rx="4" fill="#ffffff"/><circle cx="50" cy="73" r="7" fill="#ffffff"/></svg>&gt; 20</div>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="card">
+      <div class="head"><h2 id="today-title">Tänään</h2><div class="stats" id="today-stats"></div></div>
+      <div class="chart" id="today-chart"></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2 id="tomorrow-title">Huomenna</h2><div class="stats" id="tomorrow-stats"></div></div>
+      <div class="chart" id="tomorrow-chart"></div>
+    </div>
+  </section>
+
+  <footer>Hinnat sis. ALV:n · lähde <span id="source">–</span> · <span id="updated"></span></footer>
+</main>
+
+<script>
+const TZ = "Europe/Helsinki";
+const GREEN_MAX = 3, YELLOW_MAX = 8, WARN_YELLOW = 10, WARN_RED = 20;
+const COLORS = { green: "#22c55e", yellow: "#facc15", red: "#ef4444" };
+
+let prices = [];          // [{start: Date, end: Date, price: number}]
+let lastFetchOk = null;
+
+// ---------- Aikavyöhykeapurit (aina Suomen aika riippumatta selaimen asetuksista) ----------
+const partsFmt = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit",
+  day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+function hel(d) {
+  const p = Object.fromEntries(partsFmt.formatToParts(d).map(x => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, h: +p.hour, m: +p.minute, s: +p.second };
+}
+function addDays(dateStr, n) {
+  const d = new Date(dateStr + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+const dayFmt = new Intl.DateTimeFormat("fi-FI", { timeZone: TZ, weekday: "long", day: "numeric", month: "numeric" });
+const hm = d => { const t = hel(d); return `${String(t.h).padStart(2, "0")}.${String(t.m).padStart(2, "0")}`; };
+const fmt = v => v.toLocaleString("fi-FI", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function colorFor(p) { return p <= GREEN_MAX ? "green" : p <= YELLOW_MAX ? "yellow" : "red"; }
+
+// ---------- Datan haku ----------
+async function load() {
+  try {
+    const r = await fetch("/api/prices", { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    prices = j.prices.map(p => ({ start: new Date(p.start), end: new Date(p.end), price: p.price }));
+    lastFetchOk = new Date();
+    document.getElementById("source").textContent = j.source || "–";
+  } catch (e) {
+    console.error(e);
+  }
+  render();
+}
+
+function dayPrices(dateStr) { return prices.filter(p => hel(p.start).date === dateStr); }
+
+// ---------- Aikaikkuna (esim. pyykinpesun kesto) ----------
+// Keskiarvo eikä mediaani: sähkölasku = Σ hinta × kulutus, joten aikapainotettu keskihinta
+// kertoo suoraan, paljonko kWh maksaa ikkunan aikana (myös hintapiikit maksetaan).
+const windowHours = 2;   // valo näyttää aina seuraavien 2 tunnin keskihinnan (esim. pyykinpesu)
+const fmtH = h => h.toLocaleString("fi-FI", { maximumFractionDigits: 2 }) + " h";
+
+// Kellotuntien keskihinnat niille tunneille, jotka osuvat ikkunaan (koko tunnin keskiarvo)
+function hourStats(from, to) {
+  const hours = new Map();
+  for (const p of prices) {
+    const t = hel(p.start), k = t.date + " " + t.h;
+    if (!hours.has(k)) hours.set(k, { h: t.h, start: p.start, sum: 0, n: 0, hit: false });
+    const g = hours.get(k);
+    g.sum += p.price; g.n++;
+    if (p.end >= from && p.start < to) g.hit = true;
+  }
+  const list = [...hours.values()].filter(g => g.hit).map(g => ({ h: g.h, start: g.start, avg: g.sum / g.n }));
+  if (!list.length) return null;
+  const min = list.reduce((a, b) => b.avg < a.avg ? b : a), max = list.reduce((a, b) => b.avg > a.avg ? b : a);
+  return { min, max };
+}
+const hourRange = g => `${String(g.h).padStart(2, "0")}–${String((g.h + 1) % 24).padStart(2, "0")}`;
+
+function windowStats(from, hours) {
+  const to = new Date(from.getTime() + hours * 3600_000);
+  let sum = 0, dur = 0, min = null, max = null;
+  for (const p of prices) {
+    const s = Math.max(p.start.getTime(), from.getTime());
+    const e = Math.min(p.end.getTime() + 1, to.getTime());
+    if (e <= s) continue;
+    sum += p.price * (e - s); dur += e - s;
+    if (!min || p.price < min.price) min = p;
+    if (!max || p.price > max.price) max = p;
+  }
+  if (!dur) return null;
+  return { avg: sum / dur, end: to, coveredH: dur / 3600_000, min, max };
+}
+
+// Halvin aloitusaika: kokeillaan aloitusta nyt ja jokaisen tulevan vartin alussa,
+// ja valitaan pienin keskihinta niistä ikkunoista, jotka mahtuvat kokonaan tunnettuihin hintoihin.
+let best = null;
+function cheapestStart(hours) {
+  if (!prices.length || hours <= 0) return null;
+  const now = new Date(), len = hours * 3600_000;
+  const lastEnd = prices[prices.length - 1].end.getTime() + 1;
+  const starts = [now, ...prices.filter(p => p.start > now).map(p => p.start)];
+  let res = null;
+  for (const st of starts) {
+    if (st.getTime() + len > lastEnd) break;
+    const w = windowStats(st, hours);
+    if (w && (!res || w.avg < res.avg - 1e-9)) res = { start: st, end: w.end, avg: w.avg };
+  }
+  return res;
+}
+
+function dayWord(d) {
+  const today = hel(new Date()).date, t = hel(d).date;
+  return t === today ? "tänään" : t === addDays(today, 1) ? "huomenna" : dayFmt.format(d);
+}
+
+function renderBest() {
+  best = cheapestStart(windowHours);
+  const box = document.getElementById("best");
+  if (!best) { box.hidden = true; return; }
+  box.hidden = false;
+  const nowW = windowStats(new Date(), windowHours);
+  const startsNow = best.start.getTime() - Date.now() < 60_000;
+  document.getElementById("best-title").textContent = `Halvin aloitusaika (${fmtH(windowHours)})`;
+  document.getElementById("best-when").textContent = startsNow ? "Nyt heti" :
+    `${dayWord(best.start)} klo ${hm(best.start)}`;
+  const c = colorFor(best.avg);
+  let sub = `päättyy ${hm(best.end)} · keskihinta <b style="color:${COLORS[c]}">${fmt(best.avg)}</b> snt`;
+  if (!startsNow && nowW && nowW.avg > 0) {
+    const pct = Math.round((1 - best.avg / nowW.avg) * 100);
+    if (pct > 0) sub += `<br>${pct} % halvempi kuin heti aloittaminen`;
+  }
+  if (!startsNow) {
+    const mins = Math.round((best.start - Date.now()) / 60000);
+    sub += `<br>alkuun ${Math.floor(mins / 60)} h ${mins % 60} min`;
+  }
+  // Ennen huomisen hintojen julkaisua ehdotus perustuu vajaaseen tietoon
+  const last = prices[prices.length - 1];
+  if (hel(last.start).h !== 23) {
+    const lastEnd = new Date(last.end.getTime() + 1);
+    sub += `<br><i>Hinnat tiedossa ${dayWord(last.start)} klo ${hm(lastEnd)} asti – ehdotus voi muuttua, kun huomisen hinnat julkaistaan klo 14.</i>`;
+  }
+  document.getElementById("best-sub").innerHTML = sub;
+}
+
+
+// ---------- Liikennevalo ----------
+function renderLight() {
+  const now = new Date();
+  const cur = prices.find(p => p.start <= now && now <= p.end);
+  const lamps = { red: lampRed, yellow: lampYellow, green: lampGreen };
+  for (const l of Object.values(lamps)) l.classList.remove("on", "warn-yellow", "warn-red");
+
+  if (!cur) {
+    nowValue.textContent = "–";
+    nowLabel.textContent = lastFetchOk ? "Hintaa ei saatavilla" : "Hintojen haku epäonnistui, yritetään uudelleen…";
+    nextLabel.textContent = "";
+    light.setAttribute("aria-label", "Liikennevalo: ei hintatietoa");
+    return;
+  }
+  // Valon perusteena oleva hinta: nykyinen vartti tai aikapainotettu keskihinta seuraavalta ikkunalta
+  const win = windowHours > 0 ? windowStats(now, windowHours) : null;
+  const shown = win ? win.avg : cur.price;
+  const c = colorFor(shown);
+  lamps[c].classList.add("on");
+
+  let warn = null;
+  if (shown > WARN_RED) warn = "red"; else if (shown > WARN_YELLOW) warn = "yellow";
+  if (warn) {
+    lampRed.classList.add("warn-" + warn);
+    const tri = document.getElementById("warn-tri");
+    const ink = warn === "red" ? "#ffffff" : "#111111";
+    tri.setAttribute("fill", warn === "red" ? "#d40000" : "#ffd400");
+    tri.setAttribute("stroke", warn === "red" ? "#ffffff" : "#111111");
+    document.getElementById("warn-bar").setAttribute("fill", ink);
+    document.getElementById("warn-dot").setAttribute("fill", ink);
+  }
+
+  nowValue.textContent = fmt(shown);
+  nowValue.style.color = COLORS[c];
+  if (win) {
+    const short = win.coveredH < windowHours - 0.01;
+    nowLabel.textContent = `Keskihinta ${hm(now)}–${hm(win.end)}` + (short ? ` (hintoja vain ${fmtH(win.coveredH)})` : "");
+    const hs = hourStats(now, win.end);
+    nextLabel.innerHTML = `Nyt ${fmt(cur.price)} snt` + (hs ? `<br>` +
+      `Halvin tunti ${hourRange(hs.min)}: ${fmt(hs.min.avg)} snt · kallein ${hourRange(hs.max)}: ${fmt(hs.max.avg)} snt` : "");
+  } else {
+    nowLabel.textContent = `Nyt ${hm(cur.start)}–${hm(new Date(cur.end.getTime() + 1))}`;
+    const nxt = prices.find(p => p.start > cur.start);
+    nextLabel.textContent = nxt ? `Seuraava vartti ${hm(nxt.start)}: ${fmt(nxt.price)} snt` : "";
+  }
+  const names = { green: "vihreä", yellow: "keltainen", red: "punainen" };
+  light.setAttribute("aria-label", `Liikennevalo ${names[c]}${warn ? ", " + names[warn] + " varoituskolmio" : ""}, ${fmt(cur.price)} snt/kWh`);
+}
+
+// ---------- Graafi ----------
+function renderChart(el, statsEl, data, highlightNow) {
+  if (!data.length) { el.innerHTML = '<p class="error">Ei hintatietoja tälle päivälle.</p>'; statsEl.textContent = ""; return; }
+  const W = 900, H = 260, L = 44, R = 10, T = 12, B = 26;
+  const vals = data.map(d => d.price);
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+  const yMin = Math.min(0, Math.floor(min));
+  const yMax = Math.max(YELLOW_MAX + 1, Math.ceil(max * 1.08));
+  const y = v => T + (H - T - B) * (1 - (v - yMin) / (yMax - yMin));
+  const n = data.length, bw = (W - L - R) / n;
+  const now = new Date();
+
+  // Y-akselin askel
+  const span = yMax - yMin;
+  const step = span <= 12 ? 2 : span <= 30 ? 5 : span <= 60 ? 10 : 20;
+  let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">`;
+  s += `<g class="axis">`;
+  for (let v = Math.ceil(yMin / step) * step; v <= yMax; v += step) {
+    s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/>`;
+    s += `<text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  }
+  data.forEach((d, i) => {
+    const t = hel(d.start);
+    if (t.m === 0 && t.h % 3 === 0) s += `<text x="${L + i * bw}" y="${H - 8}" text-anchor="middle">${String(t.h).padStart(2, "0")}</text>`;
+  });
+  s += `</g>`;
+  // Kynnysviivat
+  s += `<line class="thr" x1="${L}" x2="${W - R}" y1="${y(GREEN_MAX)}" y2="${y(GREEN_MAX)}" stroke="${COLORS.green}"/>`;
+  s += `<line class="thr" x1="${L}" x2="${W - R}" y1="${y(YELLOW_MAX)}" y2="${y(YELLOW_MAX)}" stroke="${COLORS.yellow}"/>`;
+  // Valittu aikaikkuna (nykyhetkestä eteenpäin) korostetaan taustalla, myös huomisen graafissa
+  if (windowHours > 0) {
+    const wEnd = now.getTime() + windowHours * 3600_000;
+    const idx = data.map((d, i) => (d.end >= now && d.start.getTime() < wEnd) ? i : -1).filter(i => i >= 0);
+    if (idx.length) {
+      const x0 = L + idx[0] * bw, x1 = L + (idx[idx.length - 1] + 1) * bw;
+      s += `<rect x="${x0}" y="${T}" width="${x1 - x0}" height="${H - T - B}" fill="#ffffff" opacity="0.09"/>`;
+    }
+  }
+  // Halvin aloitusikkuna: katkoviivakehys
+  if (best) {
+    const idx = data.map((d, i) => (d.end >= best.start && d.start < best.end) ? i : -1).filter(i => i >= 0);
+    if (idx.length) {
+      const x0 = L + idx[0] * bw, x1 = L + (idx[idx.length - 1] + 1) * bw;
+      s += `<rect x="${x0}" y="${T}" width="${x1 - x0}" height="${H - T - B}" fill="rgba(34,197,94,.10)" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`;
+    }
+  }
+  // Pylväät
+  const zero = y(0);
+  let curIdx = -1;
+  data.forEach((d, i) => {
+    const isNow = highlightNow && d.start <= now && now <= d.end;
+    if (isNow) curIdx = i;
+    const isPast = highlightNow && d.end < now;
+    const top = Math.min(y(d.price), zero), h = Math.max(1, Math.abs(y(d.price) - zero));
+    s += `<rect data-i="${i}" x="${L + i * bw + 0.5}" y="${top}" width="${Math.max(1, bw - 1)}" height="${h}" fill="${COLORS[colorFor(d.price)]}" opacity="${isPast ? 0.4 : 1}"/>`;
+  });
+  if (curIdx >= 0) {
+    const x = L + curIdx * bw + bw / 2;
+    s += `<line x1="${x}" x2="${x}" y1="${T}" y2="${H - B}" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  }
+  s += `<rect id="hover" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/>`;
+  s += `</svg><div class="tooltip"></div>`;
+  el.innerHTML = s;
+
+  statsEl.innerHTML = `min <b>${fmt(min)}</b> · ka <b>${fmt(avg)}</b> · max <b>${fmt(max)}</b> snt/kWh`;
+
+  // Työkaluvihje
+  const svg = el.querySelector("svg"), tip = el.querySelector(".tooltip");
+  const move = ev => {
+    const rect = svg.getBoundingClientRect();
+    const px = (ev.clientX - rect.left) / rect.width * W;
+    const i = Math.floor((px - L) / bw);
+    if (i < 0 || i >= n) { tip.style.display = "none"; return; }
+    const d = data[i];
+    tip.innerHTML = `${hm(d.start)}–${hm(new Date(d.end.getTime() + 1))}  <b>${fmt(d.price)}</b> snt`;
+    tip.style.left = ((L + i * bw + bw / 2) / W * rect.width) + "px";
+    tip.style.top = (y(Math.max(d.price, 0)) / H * rect.height) + "px";
+    tip.style.display = "block";
+  };
+  svg.addEventListener("mousemove", move);
+  svg.addEventListener("mouseleave", () => tip.style.display = "none");
+}
+
+// ---------- Countdown ----------
+let countdownTimer = null;
+function renderCountdown() {
+  const t = hel(new Date());
+  const secs = 14 * 3600 - (t.h * 3600 + t.m * 60 + t.s);
+  const el = tomorrowChart;
+  if (secs > 0) {
+    const h = Math.floor(secs / 3600), m = Math.floor(secs % 3600 / 60), s = secs % 60;
+    const pad = x => String(x).padStart(2, "0");
+    el.innerHTML = `<div class="countdown"><div class="title">Huomisen hinnat julkaistaan klo 14.00</div>
+      <div class="clock">${pad(h)}:${pad(m)}:${pad(s)}</div><div class="sub">aikaa julkaisuun</div></div>`;
+  } else {
+    el.innerHTML = `<div class="countdown"><div class="title">Huomisen hinnat julkaistaan klo 14.00</div>
+      <div class="clock">⏳</div><div class="sub">Odotetaan hintojen julkaisua – sivu päivittyy automaattisesti</div></div>`;
+  }
+}
+
+// ---------- Kokonaispiirto ----------
+let lastChartKey = "";
+function render() {
+  renderLight();
+  renderBest();
+  const today = hel(new Date()).date, tomorrow = addDays(today, 1);
+  const todayData = dayPrices(today), tomorrowData = dayPrices(tomorrow);
+  // Rajapinta palauttaa ennen klo 14 jo huomisen klo 00–01 hinnat (Keski-Euroopan vuorokausi),
+  // joten huominen näytetään vasta kun päivän viimeinen tunti (23) on mukana.
+  const tomorrowReady = tomorrowData.length > 0 && hel(tomorrowData[tomorrowData.length - 1].start).h === 23;
+  todayTitle.textContent = "Tänään – " + dayFmt.format(new Date(today + "T12:00:00Z"));
+  tomorrowTitle.textContent = "Huomenna – " + dayFmt.format(new Date(tomorrow + "T12:00:00Z"));
+
+  // Tämän päivän graafi piirretään uudelleen vartin vaihtuessa (nykyhetken merkki)
+  const now = new Date();
+  const key = today + "|" + prices.length + "|" + Math.floor(now / 900000) + "|" + windowHours + "|" + (best ? Math.floor(best.start / 900000) : "");
+  if (key !== lastChartKey) {
+    lastChartKey = key;
+    renderChart(todayChart, todayStats, todayData, true);
+    if (tomorrowReady) {
+      clearInterval(countdownTimer); countdownTimer = null;
+      renderChart(tomorrowChart, tomorrowStats, tomorrowData, false);
+    }
+  }
+  if (!tomorrowReady) {
+    tomorrowStats.textContent = "";
+    if (!countdownTimer) { renderCountdown(); countdownTimer = setInterval(renderCountdown, 1000); }
+  }
+  updated.textContent = lastFetchOk ? "päivitetty " + lastFetchOk.toLocaleTimeString("fi-FI", { timeZone: TZ }) : "";
+}
+
+const $ = id => document.getElementById(id);
+const light = $("light"), lampRed = $("lamp-red"), lampYellow = $("lamp-yellow"), lampGreen = $("lamp-green");
+const nowValue = $("now-value"), nowLabel = $("now-label"), nextLabel = $("next-label");
+const todayChart = $("today-chart"), todayStats = $("today-stats"), todayTitle = $("today-title");
+const tomorrowChart = $("tomorrow-chart"), tomorrowStats = $("tomorrow-stats"), tomorrowTitle = $("tomorrow-title");
+const updated = $("updated");
+
+
+load();
+setInterval(load, 60 * 1000);     // hae data minuutin välein (palvelin välimuistittaa)
+setInterval(render, 10 * 1000);   // päivitä valo vartin vaihtuessa
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+[Unit]
+Description=Sähkövalo – pörssisähkön liikennevalo
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Muuta käyttäjä ja polku vastaamaan omaa asennustasi
+User=YOUR_USER
+WorkingDirectory=/opt/sahkovalo
+ExecStart=/usr/bin/python3 /opt/sahkovalo/server.py --host 0.0.0.0 --port 8080
+Environment=TZ=Europe/Helsinki
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
