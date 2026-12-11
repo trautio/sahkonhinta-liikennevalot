@@ -16,19 +16,26 @@
     --red: #ef4444;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", Ubuntu, sans-serif; }
-  /* Flexbox: valo ja graafit vierekkäin kun mahtuvat, muuten graafit rivittyvät valon alle */
-  main { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start;
-    padding: 24px; max-width: 1400px; margin: 0 auto; min-height: 100vh; }
+  /* Kaikki mitat rem-yksiköissä: 1 rem = 2 % näytön korkeudesta (vaaka) tai 2 % leveydestä (pysty),
+     jolloin sisältö skaalautuu ruudulle eikä sivua tarvitse vierittää. */
+  html { font-size: 2vh; }
+  @media (max-aspect-ratio: 8/5) { html { font-size: 1.25vw; } }
+  @media (orientation: portrait) { html { font-size: 2vw; } }
+  html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Ubuntu, Roboto, sans-serif; }
+
+  /* Vaaka: valo 1/3, graafit 2/3. Reunoilla reilusti tilaa. */
+  main { display: grid; grid-template-columns: 1fr 1.7fr; grid-template-rows: minmax(0, 1fr) auto;
+    gap: 1.4rem 2.4rem; height: 100%; padding: 2.4rem 2.8rem 1.2rem; }
 
   /* ---------- Liikennevalo ---------- */
-  /* Vierekkäin .right kasvaa (999) ja .left pysyy kapeana; rivittyneenä .left täyttää rivin ja keskittyy */
-  .left { flex: 1 0 260px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
-  .housing { background: #1b1f24; border: 3px solid #2c333b; border-radius: 40px;
-    padding: 22px; display: flex; flex-direction: column; gap: 20px;
+  .left { display: flex; flex-direction: column; justify-content: center; align-items: stretch;
+    min-width: 0; min-height: 0; }
+  .top { display: flex; align-items: center; justify-content: center; }
+  .housing { flex: none; background: #1b1f24; border: 3px solid #2c333b; border-radius: 2.4rem;
+    padding: 1.1rem; display: flex; flex-direction: column;
     box-shadow: inset 0 0 30px rgba(0,0,0,.6), 0 10px 30px rgba(0,0,0,.5); }
-  .lamp { width: 150px; height: 150px; border-radius: 50%; position: relative;
+  .lamp { width: 6.4rem; height: 6.4rem; border-radius: 50%; position: relative;
     background: #262b31; box-shadow: inset 0 6px 18px rgba(0,0,0,.7);
     display: grid; place-items: center; transition: background .4s, box-shadow .4s; }
   .lamp.red.on    { background: radial-gradient(circle at 40% 35%, #ff8a8a, var(--red) 55%, #9b1c1c);
@@ -37,56 +44,88 @@
     box-shadow: 0 0 50px 10px rgba(250,204,21,.5); }
   .lamp.green.on  { background: radial-gradient(circle at 40% 35%, #a7f3c0, var(--green) 55%, #15803d);
     box-shadow: 0 0 50px 10px rgba(34,197,94,.5); }
-  .lamp svg.warn { width: 96px; height: 96px; display: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)); }
-  .lamp.warn-yellow svg.warn, .lamp.warn-red svg.warn { display: block; animation: pulse 1.6s ease-in-out infinite; }
+  .lamp svg.warn { width: 4.2rem; height: 4.2rem; display: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)); }
+  .lamp.warn-yellow svg.warn, .lamp.warn-red svg.warn { display: block; /* pulssianimaatio poistettu: se sotki vanhan Chromen piirron ja pylväiden reunat sahaavat */ }
   @keyframes pulse { 50% { transform: scale(.9); } }
   @media (prefers-reduced-motion: reduce) { .lamp svg.warn { animation: none !important; } }
 
-  .now-price { text-align: center; }
-  .now-price .value { font-size: 52px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
-  .now-price .unit { font-size: 18px; color: var(--muted); margin-left: 4px; font-weight: 500; }
-  .now-price .label { color: var(--muted); font-size: 14px; margin-top: 6px; }
-  .now-price .next { color: var(--muted); font-size: 14px; margin-top: 10px; line-height: 1.5; }
-  .best { width: 100%; max-width: 320px; border: 1px dashed #4ade80; border-radius: 12px; padding: 12px 14px;
+  .now-price { flex: 1 1 auto; min-width: 0; text-align: left; }
+  .now-price .value { font-size: 3.4rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .now-price .unit { font-size: 1.1rem; color: var(--muted); margin-left: .3rem; font-weight: 500; }
+  .now-price .label { color: var(--muted); font-size: .95rem; margin-top: .5rem; }
+  .now-price .next { color: var(--muted); font-size: .85rem; margin-top: .7rem; line-height: 1.45; }
+  .best { width: 100%; border: 1px dashed #4ade80; border-radius: .8rem; padding: .8rem 1rem;
     text-align: center; background: rgba(34,197,94,.07); }
-  .best .title { color: var(--muted); font-size: 13px; }
-  .best .when { font-size: 22px; font-weight: 700; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
-  .best .sub { color: var(--muted); font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .best .title { color: var(--muted); font-size: .8rem; }
+  .best .when { font-size: 1.45rem; font-weight: 700; margin: .25rem 0 .15rem; font-variant-numeric: tabular-nums; }
+  .best .sub { color: var(--muted); font-size: .8rem; line-height: 1.45; font-variant-numeric: tabular-nums; }
   .best .sub b { color: var(--text); }
-  .legend { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: center;
-    gap: 4px 12px; font-variant-numeric: tabular-nums; }
+  .legend { font-size: .75rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: center;
+    font-variant-numeric: tabular-nums; }
   .legend div { display: flex; align-items: center; white-space: nowrap; }
-  .legend svg.tri { width: 11px; height: 10px; margin-right: 4px; flex: none; }
-  .legend span.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+  .legend svg.tri { width: .75rem; height: .7rem; margin-right: .25rem; flex: none; }
+  .legend span.dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .25rem; }
+
+  /* Vanha Chrome (70) ei tue flex-gap-ominaisuutta, joten välit tehdään marginaaleilla */
+  .left > * + * { margin-top: 1.4rem; }
+  .top > * + * { margin-left: 1.6rem; }
+  .housing > * + * { margin-top: .7rem; }
+  .legend div { margin: .1rem .4rem; }
+  .right > * + * { margin-top: 1.4rem; }
 
   /* ---------- Graafit ---------- */
-  .right { flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
-  .card h2 { margin: 0; font-size: 18px; font-weight: 600; }
-  .card .head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-  .stats { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .right { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .card { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; padding: .9rem 1.2rem 1rem; }
+  .card h2 { margin: 0; font-size: 1.1rem; font-weight: 600; }
+  .card .head { flex: none; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap;
+    margin-bottom: .4rem; }
+  .stats { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
   .stats b { color: var(--text); font-weight: 600; }
-  .chart { position: relative; }
-  .chart svg { width: 100%; height: 260px; display: block; }
-  .chart .axis text { fill: var(--muted); font-size: 11px; }
+  .chart { flex: 1 1 0; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; }
+  .chart svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+  .chart .axis text { fill: var(--muted); font-size: .8rem; }
+  .chart rect[data-i] { shape-rendering: crispEdges; }
   .chart .grid { stroke: var(--line); stroke-width: 1; }
   .chart .thr { stroke-dasharray: 4 4; stroke-width: 1; opacity: .7; }
   .tooltip { position: absolute; pointer-events: none; background: #0b0f13; border: 1px solid var(--line);
-    padding: 6px 9px; border-radius: 6px; font-size: 13px; white-space: nowrap; display: none;
+    padding: 6px 9px; border-radius: 6px; font-size: .85rem; white-space: nowrap; display: none;
     transform: translate(-50%, -110%); font-variant-numeric: tabular-nums; }
 
-  .countdown { text-align: center; padding: 40px 10px 48px; }
-  .countdown .title { color: var(--muted); font-size: 15px; }
-  .countdown .clock { font-size: 64px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 10px 0; letter-spacing: 2px; }
-  .countdown .sub { color: var(--muted); font-size: 14px; }
-  .error { color: var(--red); font-size: 14px; }
-  footer { color: var(--muted); font-size: 12px; text-align: center; flex: 1 1 100%; }
+  .countdown { text-align: center; }
+  .countdown .title { color: var(--muted); font-size: 1rem; }
+  .countdown .clock { font-size: 3.4rem; font-weight: 700; font-variant-numeric: tabular-nums; margin: .5rem 0; letter-spacing: 2px; }
+  .countdown .sub { color: var(--muted); font-size: .9rem; }
+  .error { color: var(--red); font-size: .9rem; }
+  footer { grid-column: 1 / -1; color: var(--muted); font-size: .7rem; text-align: center; }
   footer a { color: var(--muted); }
+
+  /* Pystytila: valo ylhäällä, graafit allekkain sen alla */
+  @media (orientation: portrait) {
+    main { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto; padding: 2rem 2rem 1rem; gap: 1.4rem; }
+    .lamp { width: 4.6rem; height: 4.6rem; }
+    .lamp svg.warn { width: 3rem; height: 3rem; }
+    .housing { padding: .8rem;  }
+    .now-price .value { font-size: 3rem; }
+    .housing > * + * { margin-top: .5rem; }
+  }
+
+  /* Täysnäyttöpainike: näkyy vain, kun selaimen palkit ovat näkyvissä */
+  #fs-btn { position: fixed; bottom: 8px; right: 8px; width: 44px; height: 44px; border: 0; border-radius: 10px;
+    background: #1b232c; color: var(--text); opacity: .6; padding: 11px; z-index: 10; }
+  #fs-btn svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.5; }
+  :-webkit-full-screen #fs-btn { display: none; }
+  :fullscreen #fs-btn { display: none; }
 </style>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0f1419">
+<link rel="icon" href="/icon-192.png">
 </head>
 <body>
+<button id="fs-btn" aria-label="Koko näyttö"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <main>
   <section class="left">
+   <div class="top">
     <div class="housing" role="img" id="light" aria-label="Liikennevalo">
       <div class="lamp red" id="lamp-red">
         <svg class="warn" viewBox="0 0 100 90" aria-hidden="true">
@@ -104,6 +143,7 @@
       <div class="label" id="now-label">Haetaan hintaa…</div>
       <div class="next" id="next-label"></div>
     </div>
+   </div>
 
     <div class="best" id="best" hidden>
       <div class="title" id="best-title">Halvin aloitusaika</div>
@@ -135,6 +175,8 @@
 </main>
 
 <script>
+// Korvike vanhalle Chromelle (Android 8.1, Chrome 70)
+if (!Object.fromEntries) Object.fromEntries = it => { const o = {}; for (const [k, v] of it) o[k] = v; return o; };
 const TZ = "Europe/Helsinki";
 const GREEN_MAX = 3, YELLOW_MAX = 8, WARN_YELLOW = 10, WARN_RED = 20;
 const COLORS = { green: "#22c55e", yellow: "#facc15", red: "#ef4444" };
@@ -200,7 +242,7 @@ function hourStats(from, to) {
 const hourRange = g => `${String(g.h).padStart(2, "0")}–${String((g.h + 1) % 24).padStart(2, "0")}`;
 
 function windowStats(from, hours) {
-  const to = new Date(from.getTime() + hours * 3600_000);
+  const to = new Date(from.getTime() + hours * 3600000);
   let sum = 0, dur = 0, min = null, max = null;
   for (const p of prices) {
     const s = Math.max(p.start.getTime(), from.getTime());
@@ -211,7 +253,7 @@ function windowStats(from, hours) {
     if (!max || p.price > max.price) max = p;
   }
   if (!dur) return null;
-  return { avg: sum / dur, end: to, coveredH: dur / 3600_000, min, max };
+  return { avg: sum / dur, end: to, coveredH: dur / 3600000, min, max };
 }
 
 // Halvin aloitusaika: kokeillaan aloitusta nyt ja jokaisen tulevan vartin alussa,
@@ -219,7 +261,7 @@ function windowStats(from, hours) {
 let best = null;
 function cheapestStart(hours) {
   if (!prices.length || hours <= 0) return null;
-  const now = new Date(), len = hours * 3600_000;
+  const now = new Date(), len = hours * 3600000;
   const lastEnd = prices[prices.length - 1].end.getTime() + 1;
   const starts = [now, ...prices.filter(p => p.start > now).map(p => p.start)];
   let res = null;
@@ -242,7 +284,7 @@ function renderBest() {
   if (!best) { box.hidden = true; return; }
   box.hidden = false;
   const nowW = windowStats(new Date(), windowHours);
-  const startsNow = best.start.getTime() - Date.now() < 60_000;
+  const startsNow = best.start.getTime() - Date.now() < 60000;
   document.getElementById("best-title").textContent = `Halvin aloitusaika (${fmtH(windowHours)})`;
   document.getElementById("best-when").textContent = startsNow ? "Nyt heti" :
     `${dayWord(best.start)} klo ${hm(best.start)}`;
@@ -318,14 +360,23 @@ function renderLight() {
 // ---------- Graafi ----------
 function renderChart(el, statsEl, data, highlightNow) {
   if (!data.length) { el.innerHTML = '<p class="error">Ei hintatietoja tälle päivälle.</p>'; statsEl.textContent = ""; return; }
-  const W = 900, H = 260, L = 44, R = 10, T = 12, B = 26;
+  // Piirretään todellisessa pikselikoossa (1 yksikkö = 1 px), jolloin kaavio täyttää kortin eikä venytä tekstiä
+  const dpr = window.devicePixelRatio || 1;
+  const snap = v => Math.round(v * dpr) / dpr;           // pyöristys laitepikseliin
+  const box = el.getBoundingClientRect();
+  // Kaavion koko ja sijainti pyöristetään laitepikseleihin, jotta pylväiden reunat osuvat pikseleiden rajoille
+  const offX = snap(box.left) - box.left, offY = snap(box.top) - box.top;
+  const W = snap(box.width) || 900, H = snap(box.height) || 260, L = snap(40), R = 8, T = 12, B = 28;
   const vals = data.map(d => d.price);
   const min = Math.min(...vals), max = Math.max(...vals);
   const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
   const yMin = Math.min(0, Math.floor(min));
   const yMax = Math.max(YELLOW_MAX + 1, Math.ceil(max * 1.08));
   const y = v => T + (H - T - B) * (1 - (v - yMin) / (yMax - yMin));
-  const n = data.length, bw = (W - L - R) / n;
+  // Pylväät täyttävät koko kaavion leveyden; jokaisen pylvään reunat pyöristetään laitepikseleihin (teräväreunaiset)
+  const n = data.length;
+  const bw = (W - L - R) / n;
+  const gapDev = bw * dpr >= 6 ? 2 : 1;                   // pylväiden väli laitepikseleinä
   const now = new Date();
 
   // Y-akselin askel
@@ -347,7 +398,7 @@ function renderChart(el, statsEl, data, highlightNow) {
   s += `<line class="thr" x1="${L}" x2="${W - R}" y1="${y(YELLOW_MAX)}" y2="${y(YELLOW_MAX)}" stroke="${COLORS.yellow}"/>`;
   // Valittu aikaikkuna (nykyhetkestä eteenpäin) korostetaan taustalla, myös huomisen graafissa
   if (windowHours > 0) {
-    const wEnd = now.getTime() + windowHours * 3600_000;
+    const wEnd = now.getTime() + windowHours * 3600000;
     const idx = data.map((d, i) => (d.end >= now && d.start.getTime() < wEnd) ? i : -1).filter(i => i >= 0);
     if (idx.length) {
       const x0 = L + idx[0] * bw, x1 = L + (idx[idx.length - 1] + 1) * bw;
@@ -369,8 +420,10 @@ function renderChart(el, statsEl, data, highlightNow) {
     const isNow = highlightNow && d.start <= now && now <= d.end;
     if (isNow) curIdx = i;
     const isPast = highlightNow && d.end < now;
-    const top = Math.min(y(d.price), zero), h = Math.max(1, Math.abs(y(d.price) - zero));
-    s += `<rect data-i="${i}" x="${L + i * bw + 0.5}" y="${top}" width="${Math.max(1, bw - 1)}" height="${h}" fill="${COLORS[colorFor(d.price)]}" opacity="${isPast ? 0.4 : 1}"/>`;
+    const yp = snap(y(d.price)), yz = snap(zero);
+    const top = Math.min(yp, yz), h = Math.max(1 / dpr, Math.abs(yp - yz));
+    const bx0 = snap(L + i * bw), bx1 = snap(L + (i + 1) * bw);
+    s += `<rect data-i="${i}" x="${bx0 + Math.floor(gapDev / 2) / dpr}" y="${top}" width="${Math.max(1 / dpr, bx1 - bx0 - gapDev / dpr)}" height="${h}" fill="${COLORS[colorFor(d.price)]}" opacity="${isPast ? 0.4 : 1}"/>`;
   });
   if (curIdx >= 0) {
     const x = L + curIdx * bw + bw / 2;
@@ -384,6 +437,8 @@ function renderChart(el, statsEl, data, highlightNow) {
 
   // Työkaluvihje
   const svg = el.querySelector("svg"), tip = el.querySelector(".tooltip");
+  svg.style.left = offX + "px"; svg.style.top = offY + "px";
+  svg.style.width = W + "px"; svg.style.height = H + "px";
   const move = ev => {
     const rect = svg.getBoundingClientRect();
     const px = (ev.clientX - rect.left) / rect.width * W;
@@ -455,9 +510,23 @@ const tomorrowChart = $("tomorrow-chart"), tomorrowStats = $("tomorrow-stats"), 
 const updated = $("updated");
 
 
+// Piirrä kaaviot uudelleen, kun ikkunan koko muuttuu (täysnäyttö, kääntö)
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { lastChartKey = ""; if (prices.length) render(); }, 150);
+});
+
 load();
 setInterval(load, 60 * 1000);     // hae data minuutin välein (palvelin välimuistittaa)
 setInterval(render, 10 * 1000);   // päivitä valo vartin vaihtuessa
+
+// Täysnäyttöpainike (tablettiasennus)
+document.getElementById("fs-btn").onclick = () => {
+  const e = document.documentElement;
+  (e.requestFullscreen || e.webkitRequestFullscreen).call(e);
+};
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
 </script>
 </body>
 </html>
