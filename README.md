@@ -102,7 +102,8 @@ avaa sivun selaimessa; käytä silloin sivun täysnäyttöpainiketta.
 
 Tiedostossa `static/index.html`:
 
-- `GREEN_MAX`, `YELLOW_MAX`, `WARN_YELLOW`, `WARN_RED` – hintarajat (snt/kWh)
+- `DEFAULT_LIMITS` – hintarajojen oletukset (snt/kWh). Rajoja voi säätää myös käynnissä olevalla sivulla
+  napauttamalla liikennevalon alla olevaa väriselitettä; muutokset tallentuvat kyseisen selaimen muistiin.
 - `windowHours` – jakson pituus tunteina, jonka keskihinnan valo näyttää (oletus 2)
 
 Tiedostossa `server.py`:
