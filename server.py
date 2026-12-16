@@ -25,19 +25,27 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 # käynnistyksen jälkeen ensimmäisellä sivun avauksella sekä klo 14 jälkeen, kunnes huomisen hinnat on saatu.
 PUBLISH_HOUR = 14
 RETRY_UNPUBLISHED = 300  # s: huomisen hinnat eivät vielä olleet vastauksessa
-RETRY_FAILED = 60        # s: haku epäonnistui
-_cache = {"data": None, "last_start": "", "next_try": 0.0}
+# Jos kumpikaan lähde ei vastaa, uusintayritysten välit (min). Viimeisen jälkeen luovutetaan
+# seuraavaan klo 14:ään (tai palvelimen uudelleenkäynnistykseen) asti.
+RETRY_FAILED_MIN = (1, 5, 10, 20, 40, 80)
+_cache = {"data": None, "last_start": "", "next_try": 0.0, "failures": 0, "round": None}
 _lock = threading.Lock()
 
 
-def _covered(now: float) -> bool:
-    """Onko välimuistissa hinnat tämän päivän (klo 14 alkaen huomisen) viimeiselle tunnille?"""
-    if _cache["data"] is None:
-        return False
+def _needed_day(now: float) -> date:
+    """Päivä, jonka hinnat pitää olla muistissa: tänään, klo 14 alkaen huominen."""
     local = time.localtime(now)
     day = date(local.tm_year, local.tm_mon, local.tm_mday)
     if local.tm_hour >= PUBLISH_HOUR:
         day += timedelta(days=1)
+    return day
+
+
+def _covered(now: float) -> bool:
+    """Onko välimuistissa hinnat tarvittavan päivän viimeiselle tunnille?"""
+    if _cache["data"] is None:
+        return False
+    day = _needed_day(now)
     last = datetime.fromisoformat(_cache["last_start"].replace("Z", "+00:00")).timestamp()
     end = time.localtime(last)
     return (end.tm_year, end.tm_mon, end.tm_mday, end.tm_hour) >= (day.year, day.month, day.day, 23)
@@ -87,7 +95,10 @@ SOURCES = [("porssisahko.net", fetch_porssisahko), ("Elering", fetch_elering)]
 def get_prices() -> bytes:
     with _lock:
         now = time.time()
-        if not _covered(now) and now >= _cache["next_try"]:
+        if _needed_day(now) != _cache["round"]:  # uusi tarve: yritykset alkavat alusta
+            _cache.update(round=_needed_day(now), failures=0, next_try=0.0)
+        # 10 s pelivara, koska sivu kysyy noin minuutin välein
+        if not _covered(now) and now >= _cache["next_try"] - 10:
             for name, fetch in SOURCES:
                 try:
                     prices = sorted(fetch(), key=lambda p: p["start"])
@@ -96,11 +107,18 @@ def get_prices() -> bytes:
                     _cache["data"] = json.dumps({"prices": prices, "source": name, "fetched": int(now)}).encode()
                     _cache["last_start"] = prices[-1]["start"]
                     _cache["next_try"] = now + RETRY_UNPUBLISHED
+                    _cache["failures"] = 0
                     break
                 except Exception as exc:
                     print(f"Hintojen haku lähteestä {name} epäonnistui: {exc}", flush=True)
             else:  # kaikki lähteet epäonnistuivat
-                _cache["next_try"] = now + RETRY_FAILED
+                n = _cache["failures"]
+                _cache["failures"] = n + 1
+                if n < len(RETRY_FAILED_MIN):
+                    _cache["next_try"] = now + RETRY_FAILED_MIN[n] * 60
+                else:
+                    _cache["next_try"] = float("inf")
+                    print("Luovutetaan: uusi yritys seuraavan klo 14 jälkeen", flush=True)
         if _cache["data"] is None:
             raise RuntimeError("Hintoja ei saatu mistään lähteestä")
         return _cache["data"]

@@ -62,3 +62,4 @@ kopioi `server.py` ja `static` kansioon `/opt/sahkovalo/`, vaihda tiedostoon kä
 
 15 minuutin hinnat sis. ALV: [porssisahko.net](https://porssisahko.net), varalla Elering.
 Uusia hintoja haetaan vain, kun niitä puuttuu (käytännössä käynnistyessä ja klo 14 jälkeen).
+Jos kumpikaan lähde ei vastaa, yritetään uudelleen 1, 5, 10, 20, 40 ja 80 minuutin päästä ja sitten luovutetaan seuraavaan klo 14:ään asti.

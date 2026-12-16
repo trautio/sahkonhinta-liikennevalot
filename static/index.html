@@ -277,7 +277,19 @@ const fmt = v => v.toLocaleString("fi-FI", { minimumFractionDigits: 2, maximumFr
 function colorFor(p) { return p <= GREEN_MAX ? "green" : p <= YELLOW_MAX ? "yellow" : "red"; }
 
 // ---------- Datan haku ----------
+// Palvelimelta kysytään vain, kun hintoja puuttuu: avattaessa sekä klo 14 jälkeen, kunnes huominen on saatu
+let nextTry = 0;
+
+// Onko hinnat tämän päivän (klo 14 alkaen huomisen) viimeiselle tunnille?
+function covered() {
+  if (!prices.length) return false;
+  const now = hel(new Date()), last = hel(prices[prices.length - 1].start);
+  const need = now.h >= 14 ? addDays(now.date, 1) : now.date;
+  return last.date > need || (last.date === need && last.h === 23);
+}
+
 async function load() {
+  nextTry = Date.now() + 55 * 1000;          // jos hintoja puuttuu yhä, kysytään palvelimelta minuutin päästä
   try {
     const r = await fetch("/api/prices", { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
@@ -637,7 +649,7 @@ $("limits-reset").onclick = () => {
 showLimits();
 
 load();
-setInterval(load, 60 * 1000);     // hae data minuutin välein (palvelin välimuistittaa)
+setInterval(() => { if (!covered() && Date.now() >= nextTry) load(); }, 60 * 1000);
 setInterval(render, 10 * 1000);   // päivitä valo vartin vaihtuessa
 
 // Täysnäyttöpainike (tablettiasennus)
