@@ -12,7 +12,7 @@ import threading
 import time
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -21,15 +21,26 @@ ELERING_URL = "https://dashboard.elering.ee/api/nps/price"
 VAT = 0.255  # Suomen ALV 25,5 %
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
-# Välimuisti: tuoreet hinnat haetaan korkeintaan kerran 5 minuutissa
-# (klo 14–15 välillä minuutin välein, jotta huomisen hinnat tulevat nopeasti näkyviin).
-_cache = {"data": None, "fetched": 0.0}
+# Välimuisti: julkaistu hinta ei enää muutu, joten rajapintaa kysytään vain, kun hintoja puuttuu:
+# käynnistyksen jälkeen ensimmäisellä sivun avauksella sekä klo 14 jälkeen, kunnes huomisen hinnat on saatu.
+PUBLISH_HOUR = 14
+RETRY_UNPUBLISHED = 300  # s: huomisen hinnat eivät vielä olleet vastauksessa
+RETRY_FAILED = 60        # s: haku epäonnistui
+_cache = {"data": None, "last_start": "", "next_try": 0.0}
 _lock = threading.Lock()
 
 
-def _max_age() -> int:
-    hour = time.localtime().tm_hour
-    return 60 if 13 <= hour <= 15 else 300
+def _covered(now: float) -> bool:
+    """Onko välimuistissa hinnat tämän päivän (klo 14 alkaen huomisen) viimeiselle tunnille?"""
+    if _cache["data"] is None:
+        return False
+    local = time.localtime(now)
+    day = date(local.tm_year, local.tm_mon, local.tm_mday)
+    if local.tm_hour >= PUBLISH_HOUR:
+        day += timedelta(days=1)
+    last = datetime.fromisoformat(_cache["last_start"].replace("Z", "+00:00")).timestamp()
+    end = time.localtime(last)
+    return (end.tm_year, end.tm_mon, end.tm_mday, end.tm_hour) >= (day.year, day.month, day.day, 23)
 
 
 def _get_json(url: str):
@@ -76,21 +87,22 @@ SOURCES = [("porssisahko.net", fetch_porssisahko), ("Elering", fetch_elering)]
 def get_prices() -> bytes:
     with _lock:
         now = time.time()
-        if _cache["data"] is None or now - _cache["fetched"] > _max_age():
+        if not _covered(now) and now >= _cache["next_try"]:
             for name, fetch in SOURCES:
                 try:
                     prices = sorted(fetch(), key=lambda p: p["start"])
                     if not prices:
                         raise ValueError("tyhjä vastaus")
                     _cache["data"] = json.dumps({"prices": prices, "source": name, "fetched": int(now)}).encode()
-                    _cache["fetched"] = now
+                    _cache["last_start"] = prices[-1]["start"]
+                    _cache["next_try"] = now + RETRY_UNPUBLISHED
                     break
                 except Exception as exc:
                     print(f"Hintojen haku lähteestä {name} epäonnistui: {exc}", flush=True)
-            else:  # kaikki lähteet epäonnistuivat: palautetaan vanha data jos sellainen on
-                if _cache["data"] is None:
-                    raise RuntimeError("Hintoja ei saatu mistään lähteestä")
-                _cache["fetched"] = now - _max_age() + 60  # yritetään uudelleen minuutin päästä
+            else:  # kaikki lähteet epäonnistuivat
+                _cache["next_try"] = now + RETRY_FAILED
+        if _cache["data"] is None:
+            raise RuntimeError("Hintoja ei saatu mistään lähteestä")
         return _cache["data"]
 
 
