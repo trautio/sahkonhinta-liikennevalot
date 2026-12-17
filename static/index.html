@@ -24,13 +24,13 @@
   html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Ubuntu, Roboto, sans-serif; }
 
-  /* Vaaka: valo 1/3, graafit 2/3. Reunoilla reilusti tilaa. */
-  main { display: grid; grid-template-columns: 1fr 1.7fr; grid-template-rows: minmax(0, 1fr) auto;
-    gap: 1.4rem 2.4rem; height: 100%; padding: 2.4rem 2.8rem 1.2rem; }
+  /* Ylhäällä liikennevalo ja tiedot, alhaalla yhdistetty graafi */
+  main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 1.2rem; height: 100%; padding: 2rem 2.4rem 1rem; }
+  .info { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr) minmax(0, 1.2fr);
+    gap: 2rem; align-items: center; }
 
   /* ---------- Liikennevalo ---------- */
-  .left { display: flex; flex-direction: column; justify-content: center; align-items: stretch;
-    min-width: 0; min-height: 0; }
   .top { display: flex; align-items: center; justify-content: center; }
   .housing { flex: none; background: #1b1f24; border: 3px solid #2c333b; border-radius: 2.4rem;
     padding: 1.1rem; display: flex; flex-direction: column;
@@ -60,26 +60,29 @@
   .best .when { font-size: 1.75rem; font-weight: 700; margin: .25rem 0 .15rem; font-variant-numeric: tabular-nums; }
   .best .sub { color: var(--muted); font-size: 1rem; line-height: 1.45; font-variant-numeric: tabular-nums; }
   .best .sub b { color: var(--text); }
-  .legend { font-size: 1.1rem; cursor: pointer; border: 1px solid var(--line); border-radius: .8rem; padding: .5rem .4rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: center;
+  .legend { align-self: stretch; font-size: 1.25rem; cursor: pointer; border-left: 1px solid var(--line); padding: 0 1rem; color: var(--muted); display: flex; flex-direction: column; justify-content: center; align-items: center;
     font-variant-numeric: tabular-nums; }
-  .legend div { display: flex; align-items: center; white-space: nowrap; }
+  .lg-row { display: flex; flex-wrap: wrap; justify-content: center; }
+  .lg-row div { display: flex; align-items: center; white-space: nowrap; }
   .legend svg.tri { width: 1.05rem; height: .95rem; margin-right: .25rem; flex: none; }
   .legend span.dot { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; margin-right: .3rem; }
 
   /* Vanha Chrome (70) ei tue flex-gap-ominaisuutta, joten välit tehdään marginaaleilla */
-  .left > * + * { margin-top: 1.4rem; }
+  .legend > * + * { margin-top: 1rem; }
   .top > * + * { margin-left: 1.6rem; }
   .housing > * + * { margin-top: .7rem; }
-  .legend div { margin: .1rem .4rem; }
-  .right > * + * { margin-top: 1.4rem; }
+  .lg-row div { margin: .1rem .6rem; }
 
   /* ---------- Graafit ---------- */
-  .right { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-  .card { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column;
+  .card { min-width: 0; min-height: 0; display: flex; flex-direction: column;
     background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; padding: .9rem 1.2rem 1rem; }
   .card h2 { margin: 0; font-size: 1.4rem; font-weight: 600; }
   .card .head { flex: none; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap;
     margin-bottom: .4rem; }
+  .day h2, .day .stats { display: inline-block; }
+  .day h2 { font-size: 1.2rem; margin-right: .6rem; }
+  .day .stats { font-size: 1rem; }
+  .day + .day { margin-left: auto; text-align: right; }
   .stats { color: var(--muted); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
   .stats b { color: var(--text); font-weight: 600; }
   .chart { flex: 1 1 0; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; }
@@ -92,17 +95,21 @@
     padding: 6px 9px; border-radius: 6px; font-size: 1.1rem; white-space: nowrap; display: none;
     transform: translate(-50%, -110%); font-variant-numeric: tabular-nums; }
 
-  .countdown { text-align: center; }
+  .countdown { position: absolute; display: flex; flex-direction: column; justify-content: center; text-align: center;
+    background: var(--panel); border-left: 1px dashed var(--muted); }
   .countdown .title { color: var(--muted); font-size: 1.25rem; }
   .countdown .clock { font-size: 3.4rem; font-weight: 700; font-variant-numeric: tabular-nums; margin: .5rem 0; letter-spacing: 2px; }
   .countdown .sub { color: var(--muted); font-size: 1.1rem; }
   .error { color: var(--red); font-size: .9rem; }
-  footer { grid-column: 1 / -1; color: var(--muted); font-size: .85rem; text-align: center; }
+  footer { color: var(--muted); font-size: .85rem; text-align: center; }
   footer a { color: var(--muted); }
 
-  /* Pystytila: valo ylhäällä, graafit allekkain sen alla */
+  /* Pystytila: tiedot allekkain, graafi niiden alla */
   @media (orientation: portrait) {
-    main { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto; padding: 2rem 2rem 1rem; gap: 1.4rem; }
+    main { padding: 2rem 2rem 1rem; }
+    .info { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+    .legend { border-left: 0; }
+    .legend > * + * { margin-top: .4rem; }
     .lamp { width: 4.6rem; height: 4.6rem; }
     .lamp svg.warn { width: 3rem; height: 3rem; }
     .housing { padding: .8rem;  }
@@ -147,7 +154,7 @@
 <body>
 <button id="fs-btn" aria-label="Koko näyttö"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <main>
-  <section class="left">
+  <section class="info">
    <div class="top">
     <div class="housing" role="img" id="light" aria-label="Liikennevalo">
       <div class="lamp red" id="lamp-red">
@@ -168,31 +175,32 @@
     </div>
    </div>
 
+    <div class="legend" id="legend" role="button" tabindex="0" title="Säädä hintarajoja (snt/kWh)">
+      <div class="lg-row">
+        <div><span class="dot" style="background:var(--green)"></span>≤ <b data-limit="green">3</b></div>
+        <div><span class="dot" style="background:var(--yellow)"></span>≤ <b data-limit="yellow">8</b></div>
+        <div><span class="dot" style="background:var(--red)"></span>&gt; <b data-limit="yellow">8</b></div>
+      </div>
+      <div class="lg-row">
+        <div><svg class="tri" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 6 L95 84 L5 84 Z" fill="#ffd400" stroke="#111111" stroke-width="8" stroke-linejoin="round"/><rect x="44" y="30" width="12" height="32" rx="4" fill="#111111"/><circle cx="50" cy="73" r="7" fill="#111111"/></svg>&gt; <b data-limit="warnYellow">10</b></div>
+        <div><svg class="tri" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 6 L95 84 L5 84 Z" fill="#d40000" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/><rect x="44" y="30" width="12" height="32" rx="4" fill="#ffffff"/><circle cx="50" cy="73" r="7" fill="#ffffff"/></svg>&gt; <b data-limit="warnRed">20</b></div>
+      </div>
+      <div class="edit">✎ säädä</div>
+    </div>
+
     <div class="best" id="best" hidden>
       <div class="title" id="best-title">Halvin aloitusaika</div>
       <div class="when" id="best-when"></div>
       <div class="sub" id="best-sub"></div>
     </div>
-
-    <div class="legend" id="legend" role="button" tabindex="0" title="Säädä hintarajoja (snt/kWh)">
-      <div><span class="dot" style="background:var(--green)"></span>≤ <b data-limit="green">3</b></div>
-      <div><span class="dot" style="background:var(--yellow)"></span>≤ <b data-limit="yellow">8</b></div>
-      <div><span class="dot" style="background:var(--red)"></span>&gt; <b data-limit="yellow">8</b></div>
-      <div><svg class="tri" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 6 L95 84 L5 84 Z" fill="#ffd400" stroke="#111111" stroke-width="8" stroke-linejoin="round"/><rect x="44" y="30" width="12" height="32" rx="4" fill="#111111"/><circle cx="50" cy="73" r="7" fill="#111111"/></svg>&gt; <b data-limit="warnYellow">10</b></div>
-      <div><svg class="tri" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 6 L95 84 L5 84 Z" fill="#d40000" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/><rect x="44" y="30" width="12" height="32" rx="4" fill="#ffffff"/><circle cx="50" cy="73" r="7" fill="#ffffff"/></svg>&gt; <b data-limit="warnRed">20</b></div>
-      <div class="edit">✎ säädä</div>
-    </div>
   </section>
 
-  <section class="right">
-    <div class="card">
-      <div class="head"><h2 id="today-title">Tänään</h2><div class="stats" id="today-stats"></div></div>
-      <div class="chart" id="today-chart"></div>
+  <section class="card">
+    <div class="head">
+      <div class="day"><h2 id="today-title">Tänään</h2><div class="stats" id="today-stats"></div></div>
+      <div class="day"><h2 id="tomorrow-title">Huomenna</h2><div class="stats" id="tomorrow-stats"></div></div>
     </div>
-    <div class="card">
-      <div class="head"><h2 id="tomorrow-title">Huomenna</h2><div class="stats" id="tomorrow-stats"></div></div>
-      <div class="chart" id="tomorrow-chart"></div>
-    </div>
+    <div class="chart" id="chart"></div>
   </section>
 
   <footer>Hinnat sis. ALV:n · lähde <span id="source">–</span> · <span id="updated"></span></footer>
@@ -445,8 +453,9 @@ function renderLight() {
 }
 
 // ---------- Graafi ----------
-function renderChart(el, statsEl, data, highlightNow) {
-  if (!data.length) { el.innerHTML = '<p class="error">Ei hintatietoja tälle päivälle.</p>'; statsEl.textContent = ""; return; }
+// data: kuluva vartti ja siitä eteenpäin. pending: huomisen hinnat puuttuvat, joten niiden paikalle tulee laskuri.
+function renderChart(el, data, pending) {
+  if (!data.length) { el.innerHTML = '<p class="error">Ei hintatietoja.</p>'; return; }
   // Piirretään todellisessa pikselikoossa (1 yksikkö = 1 px), jolloin kaavio täyttää kortin eikä venytä tekstiä
   const dpr = window.devicePixelRatio || 1;
   const snap = v => Math.round(v * dpr) / dpr;           // pyöristys laitepikseliin
@@ -458,13 +467,12 @@ function renderChart(el, statsEl, data, highlightNow) {
   const L = snap(rem * 2.4), R = 8, T = rem * .8, B = rem * 2.2;
   const vals = data.map(d => d.price);
   const min = Math.min(...vals), max = Math.max(...vals);
-  const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
   const yMin = Math.min(0, Math.floor(min));
   const yMax = Math.max(YELLOW_MAX + 1, Math.ceil(max * 1.08));
   const y = v => T + (H - T - B) * (1 - (v - yMin) / (yMax - yMin));
   // Pylväät täyttävät koko kaavion leveyden; jokaisen pylvään reunat pyöristetään laitepikseleihin (teräväreunaiset)
   const n = data.length;
-  const bw = (W - L - R) / n;
+  const bw = (W - L - R) / (pending ? n + 96 : n);   // laskurille varataan huomisen 96 vartin tila
   const gapDev = bw * dpr >= 6 ? 2 : 1;                   // pylväiden väli laitepikseleinä
   const now = new Date();
 
@@ -502,27 +510,24 @@ function renderChart(el, statsEl, data, highlightNow) {
       s += `<rect x="${x0}" y="${T}" width="${x1 - x0}" height="${H - T - B}" fill="rgba(34,197,94,.10)" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`;
     }
   }
+  // Vuorokauden vaihtumiskohta
+  const midnight = data.findIndex(d => hel(d.start).date !== hel(data[0].start).date);
+  if (midnight > 0 && !pending) s += `<line x1="${L + midnight * bw}" x2="${L + midnight * bw}" y1="${T}" y2="${H - B}" stroke="#8b96a1" stroke-dasharray="3 3"/>`;
   // Pylväät
   const zero = y(0);
-  let curIdx = -1;
   data.forEach((d, i) => {
-    const isNow = highlightNow && d.start <= now && now <= d.end;
-    if (isNow) curIdx = i;
-    const isPast = highlightNow && d.end < now;
     const yp = snap(y(d.price)), yz = snap(zero);
     const top = Math.min(yp, yz), h = Math.max(1 / dpr, Math.abs(yp - yz));
     const bx0 = snap(L + i * bw), bx1 = snap(L + (i + 1) * bw);
-    s += `<rect data-i="${i}" x="${bx0 + Math.floor(gapDev / 2) / dpr}" y="${top}" width="${Math.max(1 / dpr, bx1 - bx0 - gapDev / dpr)}" height="${h}" fill="${COLORS[colorFor(d.price)]}" opacity="${isPast ? 0.4 : 1}"/>`;
+    s += `<rect data-i="${i}" x="${bx0 + Math.floor(gapDev / 2) / dpr}" y="${top}" width="${Math.max(1 / dpr, bx1 - bx0 - gapDev / dpr)}" height="${h}" fill="${COLORS[colorFor(d.price)]}"/>`;
   });
-  if (curIdx >= 0) {
-    const x = L + curIdx * bw + bw / 2;
-    s += `<line x1="${x}" x2="${x}" y1="${T}" y2="${H - B}" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
-  }
   s += `<rect id="hover" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/>`;
   s += `</svg><div class="tooltip"></div>`;
+  if (pending) {
+    const x = offX + L + n * bw;
+    s += `<div class="countdown" id="countdown" style="left:${x}px;top:${offY + T}px;width:${offX + W - R - x}px;height:${H - T - B}px"></div>`;
+  }
   el.innerHTML = s;
-
-  statsEl.innerHTML = `min <b>${fmt(min)}</b> · ka <b>${fmt(avg)}</b> · max <b>${fmt(max)}</b> snt/kWh`;
 
   // Työkaluvihje
   const svg = el.querySelector("svg"), tip = el.querySelector(".tooltip");
@@ -548,19 +553,26 @@ let countdownTimer = null;
 function renderCountdown() {
   const t = hel(new Date());
   const secs = 14 * 3600 - (t.h * 3600 + t.m * 60 + t.s);
-  const el = tomorrowChart;
+  const el = $("countdown");
+  if (!el) return;
   if (secs > 0) {
     const h = Math.floor(secs / 3600), m = Math.floor(secs % 3600 / 60), s = secs % 60;
     const pad = x => String(x).padStart(2, "0");
-    el.innerHTML = `<div class="countdown"><div class="title">Huomisen hinnat julkaistaan klo 14.00</div>
-      <div class="clock">${pad(h)}:${pad(m)}:${pad(s)}</div><div class="sub">aikaa julkaisuun</div></div>`;
+    el.innerHTML = `<div class="title">Huomisen hinnat julkaistaan klo 14.00</div>
+      <div class="clock">${pad(h)}:${pad(m)}:${pad(s)}</div><div class="sub">aikaa julkaisuun</div>`;
   } else {
-    el.innerHTML = `<div class="countdown"><div class="title">Huomisen hinnat julkaistaan klo 14.00</div>
-      <div class="clock">⏳</div><div class="sub">Odotetaan hintojen julkaisua – sivu päivittyy automaattisesti</div></div>`;
+    el.innerHTML = `<div class="title">Huomisen hinnat julkaistaan klo 14.00</div>
+      <div class="clock">⏳</div><div class="sub">Odotetaan hintojen julkaisua – sivu päivittyy automaattisesti</div>`;
   }
 }
 
 // ---------- Kokonaispiirto ----------
+function statsText(data) {
+  if (!data.length) return "";
+  const v = data.map(d => d.price);
+  return `min <b>${fmt(Math.min(...v))}</b> · ka <b>${fmt(v.reduce((a, b) => a + b, 0) / v.length)}</b> · max <b>${fmt(Math.max(...v))}</b> snt/kWh`;
+}
+
 let lastChartKey = "";
 function render() {
   renderLight();
@@ -573,80 +585,39 @@ function render() {
   todayTitle.textContent = "Tänään – " + dayFmt.format(new Date(today + "T12:00:00Z"));
   tomorrowTitle.textContent = "Huomenna – " + dayFmt.format(new Date(tomorrow + "T12:00:00Z"));
 
-  // Tämän päivän graafi piirretään uudelleen vartin vaihtuessa (nykyhetken merkki)
+  // Graafi piirretään uudelleen vartin vaihtuessa, jolloin mennyt vartti putoaa pois vasemmalta
   const now = new Date();
-  const key = today + "|" + prices.length + "|" + Math.floor(now / 900000) + "|" + windowHours + "|" + (best ? Math.floor(best.start / 900000) : "");
+  const upcoming = todayData.filter(p => p.end >= now);
+  const key = today + "|" + prices.length + "|" + Math.floor(now / 900000) + "|" + tomorrowReady + "|" + (best ? Math.floor(best.start / 900000) : "");
   if (key !== lastChartKey) {
     lastChartKey = key;
-    renderChart(todayChart, todayStats, todayData, true);
-    if (tomorrowReady) {
-      clearInterval(countdownTimer); countdownTimer = null;
-      renderChart(tomorrowChart, tomorrowStats, tomorrowData, false);
-    }
+    renderChart(chart, tomorrowReady ? upcoming.concat(tomorrowData) : upcoming, !tomorrowReady);
+    todayStats.innerHTML = statsText(upcoming);
+    tomorrowStats.innerHTML = tomorrowReady ? statsText(tomorrowData) : "";
+    if (!tomorrowReady) renderCountdown();
   }
-  if (!tomorrowReady) {
-    tomorrowStats.textContent = "";
-    if (!countdownTimer) { renderCountdown(); countdownTimer = setInterval(renderCountdown, 1000); }
-  }
+  if (tomorrowReady) { clearInterval(countdownTimer); countdownTimer = null; }
+  else if (!countdownTimer) countdownTimer = setInterval(renderCountdown, 1000);
   updated.textContent = lastFetchOk ? "päivitetty " + lastFetchOk.toLocaleTimeString("fi-FI", { timeZone: TZ }) : "";
 }
 
 const $ = id => document.getElementById(id);
 const light = $("light"), lampRed = $("lamp-red"), lampYellow = $("lamp-yellow"), lampGreen = $("lamp-green");
 const nowValue = $("now-value"), nowLabel = $("now-label"), nextLabel = $("next-label");
-const todayChart = $("today-chart"), todayStats = $("today-stats"), todayTitle = $("today-title");
-const tomorrowChart = $("tomorrow-chart"), tomorrowStats = $("tomorrow-stats"), tomorrowTitle = $("tomorrow-title");
+const chart = $("chart"), todayStats = $("today-stats"), todayTitle = $("today-title");
+const tomorrowStats = $("tomorrow-stats"), tomorrowTitle = $("tomorrow-title");
 const updated = $("updated");
 
 
-// Piirrä kaaviot uudelleen, kun ikkunan koko muuttuu (täysnäyttö, kääntö)
+// Piirrä graafi uudelleen, kun sen tila muuttuu (täysnäyttö, kääntö, otsikon rivittyminen)
 let resizeTimer = null;
-window.addEventListener("resize", () => {
+function redrawSoon() {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => { lastChartKey = ""; if (prices.length) render(); }, 150);
-});
-
-// ---------- Hintarajojen säätö ----------
-const modal = $("modal");
-
-function showLimits() {
-  for (const el of document.querySelectorAll("[data-limit]"))
-    el.textContent = limits[el.dataset.limit].toLocaleString("fi-FI");
-  for (const input of modal.querySelectorAll("input")) input.value = limits[input.dataset.key];
 }
+window.addEventListener("resize", redrawSoon);
+if (window.ResizeObserver) new ResizeObserver(redrawSoon).observe(chart);
 
-function applyLimits(l) {
-  useLimits(l);
-  showLimits();
-  lastChartKey = "";                 // graafien värit ja rajaviivat piirretään uudelleen
-  if (prices.length) render();
-}
-
-// Muut rajat siirtyvät tarvittaessa mukana, jotta järjestys pysyy nousevana
-function setLimit(key, value) {
-  if (!Number.isFinite(value)) return showLimits();
-  const v = Math.round(Math.min(500, Math.max(0, value)) * 10) / 10;
-  const at = LIMIT_KEYS.indexOf(key), l = Object.assign({}, limits);
-  l[key] = v;
-  LIMIT_KEYS.forEach((k, i) => { if (i < at) l[k] = Math.min(l[k], v); if (i > at) l[k] = Math.max(l[k], v); });
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(l)); } catch (e) { /* ei tallennu, mutta toimii */ }
-  applyLimits(l);
-}
-
-$("legend").addEventListener("click", () => { showLimits(); modal.hidden = false; });
-$("legend").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("legend").click(); } });
-$("limits-close").onclick = () => { modal.hidden = true; };
-modal.addEventListener("click", e => { if (e.target === modal) modal.hidden = true; });
-document.addEventListener("keydown", e => { if (e.key === "Escape") modal.hidden = true; });
-for (const b of modal.querySelectorAll("button[data-step]"))
-  b.onclick = () => setLimit(b.dataset.key, limits[b.dataset.key] + Number(b.dataset.step));
-for (const input of modal.querySelectorAll("input"))
-  input.addEventListener("change", () => setLimit(input.dataset.key, parseFloat(input.value)));
-$("limits-reset").onclick = () => {
-  try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ei tallennusta */ }
-  applyLimits(Object.assign({}, DEFAULT_LIMITS));
-};
-showLimits();
 
 load();
 setInterval(() => { if (!covered() && Date.now() >= nextTry) load(); }, 60 * 1000);
