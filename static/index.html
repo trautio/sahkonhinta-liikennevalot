@@ -45,9 +45,8 @@
   .lamp.green.on  { background: radial-gradient(circle at 40% 35%, #a7f3c0, var(--green) 55%, #15803d);
     box-shadow: 0 0 50px 10px rgba(34,197,94,.5); }
   .lamp svg.warn { width: 4.2rem; height: 4.2rem; display: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)); }
-  .lamp.warn-yellow svg.warn, .lamp.warn-red svg.warn { display: block; /* pulssianimaatio poistettu: se sotki vanhan Chromen piirron ja pylväiden reunat sahaavat */ }
-  @keyframes pulse { 50% { transform: scale(.9); } }
-  @media (prefers-reduced-motion: reduce) { .lamp svg.warn { animation: none !important; } }
+  /* Ei animaatiota: vanhassa Chromessa se teki graafin pylväiden reunoista sahalaitaiset */
+  .lamp.warn-yellow svg.warn, .lamp.warn-red svg.warn { display: block; }
 
   .now-price { flex: 1 1 auto; min-width: 0; text-align: left; }
   .now-price .value { font-size: 3.4rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
@@ -60,12 +59,16 @@
   .best .when { font-size: 1.75rem; font-weight: 700; margin: .25rem 0 .15rem; font-variant-numeric: tabular-nums; }
   .best .sub { color: var(--muted); font-size: 1rem; line-height: 1.45; font-variant-numeric: tabular-nums; }
   .best .sub b { color: var(--text); }
-  .legend { align-self: stretch; font-size: 1.25rem; cursor: pointer; border-left: 1px solid var(--line); padding: 0 1rem; color: var(--muted); display: flex; flex-direction: column; justify-content: center; align-items: center;
-    font-variant-numeric: tabular-nums; }
+  /* Väriselite: napautus avaa hintarajojen säädön */
+  .legend { align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 0 1rem; border-left: 1px solid var(--line); cursor: pointer;
+    color: var(--muted); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
   .lg-row { display: flex; flex-wrap: wrap; justify-content: center; }
   .lg-row div { display: flex; align-items: center; white-space: nowrap; }
   .legend svg.tri { width: 1.05rem; height: .95rem; margin-right: .25rem; flex: none; }
   .legend span.dot { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; margin-right: .3rem; }
+  .legend b { font-weight: 600; margin-left: .25em; }
+  .legend .edit { color: var(--text); }
 
   /* Vanha Chrome (70) ei tue flex-gap-ominaisuutta, joten välit tehdään marginaaleilla */
   .legend > * + * { margin-top: 1rem; }
@@ -73,20 +76,17 @@
   .housing > * + * { margin-top: .7rem; }
   .lg-row div { margin: .1rem .6rem; }
 
-  /* ---------- Graafit ---------- */
+  /* ---------- Graafi ---------- */
   .card { min-width: 0; min-height: 0; display: flex; flex-direction: column;
     background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; padding: .9rem 1.2rem 1rem; }
-  .card h2 { margin: 0; font-size: 1.4rem; font-weight: 600; }
   .card .head { flex: none; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap;
     margin-bottom: .4rem; }
-  .day h2, .day .stats { display: inline-block; }
-  .day h2 { font-size: 1.2rem; margin-right: .6rem; }
-  .day .stats { font-size: 1rem; }
+  .day h2 { display: inline-block; margin: 0 .6rem 0 0; font-size: 1.2rem; font-weight: 600; }
   .day + .day { margin-left: auto; text-align: right; }
-  .stats { color: var(--muted); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+  .stats { display: inline-block; color: var(--muted); font-size: 1rem; font-variant-numeric: tabular-nums; }
   .stats b { color: var(--text); font-weight: 600; }
-  .chart { flex: 1 1 0; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; }
-  .chart svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+  .chart { flex: 1 1 0; min-height: 0; position: relative; }
+  .chart svg { position: absolute; left: 0; top: 0; display: block; }
   .chart .axis text { fill: #c3ccd5; font-size: 1.2rem; font-weight: 500; }
   .chart rect[data-i] { shape-rendering: crispEdges; }
   .chart .grid { stroke: #5a6672; stroke-width: 1; }
@@ -102,7 +102,6 @@
   .countdown .sub { color: var(--muted); font-size: 1.1rem; }
   .error { color: var(--red); font-size: .9rem; }
   footer { color: var(--muted); font-size: .85rem; text-align: center; }
-  footer a { color: var(--muted); }
 
   /* Pystytila: tiedot allekkain, graafi niiden alla */
   @media (orientation: portrait) {
@@ -112,14 +111,12 @@
     .legend > * + * { margin-top: .4rem; }
     .lamp { width: 4.6rem; height: 4.6rem; }
     .lamp svg.warn { width: 3rem; height: 3rem; }
-    .housing { padding: .8rem;  }
-    .now-price .value { font-size: 3rem; }
+    .housing { padding: .8rem; }
     .housing > * + * { margin-top: .5rem; }
+    .now-price .value { font-size: 3rem; }
   }
 
-  /* ---------- Hintarajojen säätö ---------- */
-  .legend .edit { color: var(--text); }
-  .legend b { font-weight: 600; margin-left: .25em; }
+  /* ---------- Hintarajojen säätö (kiinteät px-koot, jotta näppäimistö ei kutista niitä) ---------- */
   .modal { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; display: flex;
     background: rgba(0,0,0,.7); overflow: auto; padding: 16px; }
   .modal[hidden] { display: none; }
@@ -155,25 +152,24 @@
 <button id="fs-btn" aria-label="Koko näyttö"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <main>
   <section class="info">
-   <div class="top">
-    <div class="housing" role="img" id="light" aria-label="Liikennevalo">
-      <div class="lamp red" id="lamp-red">
-        <svg class="warn" viewBox="0 0 100 90" aria-hidden="true">
-          <path id="warn-tri" d="M50 6 L95 84 L5 84 Z" stroke-linejoin="round" stroke-width="7"/>
-          <rect id="warn-bar" x="45" y="32" width="10" height="30" rx="4"/>
-          <circle id="warn-dot" cx="50" cy="73" r="6"/>
-        </svg>
+    <div class="top">
+      <div class="housing" role="img" id="light" aria-label="Liikennevalo">
+        <div class="lamp red" id="lamp-red">
+          <svg class="warn" viewBox="0 0 100 90" aria-hidden="true">
+            <path id="warn-tri" d="M50 6 L95 84 L5 84 Z" stroke-linejoin="round" stroke-width="7"/>
+            <rect id="warn-bar" x="45" y="32" width="10" height="30" rx="4"/>
+            <circle id="warn-dot" cx="50" cy="73" r="6"/>
+          </svg>
+        </div>
+        <div class="lamp yellow" id="lamp-yellow"></div>
+        <div class="lamp green" id="lamp-green"></div>
       </div>
-      <div class="lamp yellow" id="lamp-yellow"></div>
-      <div class="lamp green" id="lamp-green"></div>
+      <div class="now-price">
+        <div><span class="value" id="now-value">–</span><span class="unit">snt/kWh</span></div>
+        <div class="label" id="now-label">Haetaan hintaa…</div>
+        <div class="next" id="next-label"></div>
+      </div>
     </div>
-
-    <div class="now-price">
-      <div><span class="value" id="now-value">–</span><span class="unit">snt/kWh</span></div>
-      <div class="label" id="now-label">Haetaan hintaa…</div>
-      <div class="next" id="next-label"></div>
-    </div>
-   </div>
 
     <div class="legend" id="legend" role="button" tabindex="0" title="Säädä hintarajoja (snt/kWh)">
       <div class="lg-row">
@@ -209,30 +205,30 @@
 <div class="modal" id="modal" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <h3 id="modal-title">Hintarajat (snt/kWh)</h3>
-      <div class="row">
-        <label for="in-green"><i style="background:var(--green)"></i>Vihreä enintään</label>
-        <button type="button" data-step="-0.5" data-key="green" aria-label="Vihreä enintään: pienennä">−</button>
-        <input type="number" id="in-green" data-key="green" step="0.5" inputmode="decimal">
-        <button type="button" data-step="0.5" data-key="green" aria-label="Vihreä enintään: suurenna">+</button>
-      </div>
-      <div class="row">
-        <label for="in-yellow"><i style="background:var(--yellow)"></i>Keltainen enintään</label>
-        <button type="button" data-step="-0.5" data-key="yellow" aria-label="Keltainen enintään: pienennä">−</button>
-        <input type="number" id="in-yellow" data-key="yellow" step="0.5" inputmode="decimal">
-        <button type="button" data-step="0.5" data-key="yellow" aria-label="Keltainen enintään: suurenna">+</button>
-      </div>
-      <div class="row">
-        <label for="in-warnYellow"><i class="tri" style="border-bottom-color:#ffd400"></i>Keltainen kolmio yli</label>
-        <button type="button" data-step="-0.5" data-key="warnYellow" aria-label="Keltainen kolmio yli: pienennä">−</button>
-        <input type="number" id="in-warnYellow" data-key="warnYellow" step="0.5" inputmode="decimal">
-        <button type="button" data-step="0.5" data-key="warnYellow" aria-label="Keltainen kolmio yli: suurenna">+</button>
-      </div>
-      <div class="row">
-        <label for="in-warnRed"><i class="tri" style="border-bottom-color:#d40000"></i>Punainen kolmio yli</label>
-        <button type="button" data-step="-0.5" data-key="warnRed" aria-label="Punainen kolmio yli: pienennä">−</button>
-        <input type="number" id="in-warnRed" data-key="warnRed" step="0.5" inputmode="decimal">
-        <button type="button" data-step="0.5" data-key="warnRed" aria-label="Punainen kolmio yli: suurenna">+</button>
-      </div>
+    <div class="row">
+      <label for="in-green"><i style="background:var(--green)"></i>Vihreä enintään</label>
+      <button type="button" data-step="-0.5" data-key="green" aria-label="Vihreä enintään: pienennä">−</button>
+      <input type="number" id="in-green" data-key="green" step="0.5" inputmode="decimal">
+      <button type="button" data-step="0.5" data-key="green" aria-label="Vihreä enintään: suurenna">+</button>
+    </div>
+    <div class="row">
+      <label for="in-yellow"><i style="background:var(--yellow)"></i>Keltainen enintään</label>
+      <button type="button" data-step="-0.5" data-key="yellow" aria-label="Keltainen enintään: pienennä">−</button>
+      <input type="number" id="in-yellow" data-key="yellow" step="0.5" inputmode="decimal">
+      <button type="button" data-step="0.5" data-key="yellow" aria-label="Keltainen enintään: suurenna">+</button>
+    </div>
+    <div class="row">
+      <label for="in-warnYellow"><i class="tri" style="border-bottom-color:#ffd400"></i>Keltainen kolmio yli</label>
+      <button type="button" data-step="-0.5" data-key="warnYellow" aria-label="Keltainen kolmio yli: pienennä">−</button>
+      <input type="number" id="in-warnYellow" data-key="warnYellow" step="0.5" inputmode="decimal">
+      <button type="button" data-step="0.5" data-key="warnYellow" aria-label="Keltainen kolmio yli: suurenna">+</button>
+    </div>
+    <div class="row">
+      <label for="in-warnRed"><i class="tri" style="border-bottom-color:#d40000"></i>Punainen kolmio yli</label>
+      <button type="button" data-step="-0.5" data-key="warnRed" aria-label="Punainen kolmio yli: pienennä">−</button>
+      <input type="number" id="in-warnRed" data-key="warnRed" step="0.5" inputmode="decimal">
+      <button type="button" data-step="0.5" data-key="warnRed" aria-label="Punainen kolmio yli: suurenna">+</button>
+    </div>
     <p>Punainen valo palaa, kun hinta ylittää keltaisen rajan.</p>
     <div class="actions">
       <button type="button" id="limits-reset">Palauta oletukset</button>
@@ -244,7 +240,15 @@
 <script>
 // Korvike vanhalle Chromelle (Android 8.1, Chrome 70)
 if (!Object.fromEntries) Object.fromEntries = it => { const o = {}; for (const [k, v] of it) o[k] = v; return o; };
+const $ = id => document.getElementById(id);
+const light = $("light"), lampRed = $("lamp-red"), lampYellow = $("lamp-yellow"), lampGreen = $("lamp-green");
+const nowValue = $("now-value"), nowLabel = $("now-label"), nextLabel = $("next-label");
+const chart = $("chart"), todayStats = $("today-stats"), todayTitle = $("today-title");
+const tomorrowStats = $("tomorrow-stats"), tomorrowTitle = $("tomorrow-title");
+const updated = $("updated");
+
 const TZ = "Europe/Helsinki";
+const PUBLISH_HOUR = 14;    // huomisen hinnat julkaistaan klo 14 Suomen aikaa
 // Hintarajojen oletukset; käyttäjän muutokset tallentuvat selaimen localStorageen
 const DEFAULT_LIMITS = { green: 3, yellow: 8, warnYellow: 10, warnRed: 20 };
 const LIMIT_KEYS = ["green", "yellow", "warnYellow", "warnRed"];   // nousevassa järjestyksessä
@@ -279,8 +283,11 @@ function addDays(dateStr, n) {
   return d.toISOString().slice(0, 10);
 }
 const dayFmt = new Intl.DateTimeFormat("fi-FI", { timeZone: TZ, weekday: "long", day: "numeric", month: "numeric" });
-const hm = d => { const t = hel(d); return `${String(t.h).padStart(2, "0")}.${String(t.m).padStart(2, "0")}`; };
+const hm = d => { const t = hel(d); return `${pad(t.h)}.${pad(t.m)}`; };
 const fmt = v => v.toLocaleString("fi-FI", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pad = x => String(x).padStart(2, "0");
+// Jakson loppuhetki: rajapinnan end on viimeinen millisekunti (esim. 12.14.59,999), joten +1 ms
+const endOf = p => new Date(p.end.getTime() + 1);
 
 function colorFor(p) { return p <= GREEN_MAX ? "green" : p <= YELLOW_MAX ? "yellow" : "red"; }
 
@@ -288,11 +295,11 @@ function colorFor(p) { return p <= GREEN_MAX ? "green" : p <= YELLOW_MAX ? "yell
 // Palvelimelta kysytään vain, kun hintoja puuttuu: avattaessa sekä klo 14 jälkeen, kunnes huominen on saatu
 let nextTry = 0;
 
-// Onko hinnat tämän päivän (klo 14 alkaen huomisen) viimeiselle tunnille?
+// Onko hinnat tämän päivän (julkaisun jälkeen huomisen) viimeiselle tunnille?
 function covered() {
   if (!prices.length) return false;
   const now = hel(new Date()), last = hel(prices[prices.length - 1].start);
-  const need = now.h >= 14 ? addDays(now.date, 1) : now.date;
+  const need = now.h >= PUBLISH_HOUR ? addDays(now.date, 1) : now.date;
   return last.date > need || (last.date === need && last.h === 23);
 }
 
@@ -304,7 +311,7 @@ async function load() {
     const j = await r.json();
     prices = j.prices.map(p => ({ start: new Date(p.start), end: new Date(p.end), price: p.price }));
     lastFetchOk = new Date();
-    document.getElementById("source").textContent = j.source || "–";
+    $("source").textContent = j.source || "–";
   } catch (e) {
     console.error(e);
   }
@@ -334,14 +341,14 @@ function hourStats(from, to) {
   const min = list.reduce((a, b) => b.avg < a.avg ? b : a), max = list.reduce((a, b) => b.avg > a.avg ? b : a);
   return { min, max };
 }
-const hourRange = g => `${String(g.h).padStart(2, "0")}–${String((g.h + 1) % 24).padStart(2, "0")}`;
+const hourRange = g => `${pad(g.h)}–${pad((g.h + 1) % 24)}`;
 
 function windowStats(from, hours) {
   const to = new Date(from.getTime() + hours * 3600000);
   let sum = 0, dur = 0, min = null, max = null;
   for (const p of prices) {
     const s = Math.max(p.start.getTime(), from.getTime());
-    const e = Math.min(p.end.getTime() + 1, to.getTime());
+    const e = Math.min(endOf(p).getTime(), to.getTime());
     if (e <= s) continue;
     sum += p.price * (e - s); dur += e - s;
     if (!min || p.price < min.price) min = p;
@@ -355,9 +362,9 @@ function windowStats(from, hours) {
 // ja valitaan pienin keskihinta niistä ikkunoista, jotka mahtuvat kokonaan tunnettuihin hintoihin.
 let best = null;
 function cheapestStart(hours) {
-  if (!prices.length || hours <= 0) return null;
+  if (!prices.length) return null;
   const now = new Date(), len = hours * 3600000;
-  const lastEnd = prices[prices.length - 1].end.getTime() + 1;
+  const lastEnd = endOf(prices[prices.length - 1]).getTime();
   const starts = [now, ...prices.filter(p => p.start > now).map(p => p.start)];
   let res = null;
   for (const st of starts) {
@@ -375,13 +382,13 @@ function dayWord(d) {
 
 function renderBest() {
   best = cheapestStart(windowHours);
-  const box = document.getElementById("best");
+  const box = $("best");
   if (!best) { box.hidden = true; return; }
   box.hidden = false;
   const nowW = windowStats(new Date(), windowHours);
   const startsNow = best.start.getTime() - Date.now() < 60000;
-  document.getElementById("best-title").textContent = `Halvin aloitusaika (${fmtH(windowHours)})`;
-  document.getElementById("best-when").textContent = startsNow ? "Nyt heti" :
+  $("best-title").textContent = `Halvin aloitusaika (${fmtH(windowHours)})`;
+  $("best-when").textContent = startsNow ? "Nyt heti" :
     `${dayWord(best.start)} klo ${hm(best.start)}`;
   const c = colorFor(best.avg);
   let sub = `päättyy ${hm(best.end)} · keskihinta <b style="color:${COLORS[c]}">${fmt(best.avg)}</b> snt`;
@@ -396,12 +403,10 @@ function renderBest() {
   // Ennen huomisen hintojen julkaisua ehdotus perustuu vajaaseen tietoon
   const last = prices[prices.length - 1];
   if (hel(last.start).h !== 23) {
-    const lastEnd = new Date(last.end.getTime() + 1);
-    sub += `<br><i>Hinnat tiedossa ${dayWord(last.start)} klo ${hm(lastEnd)} asti – ehdotus voi muuttua, kun huomisen hinnat julkaistaan klo 14.</i>`;
+    sub += `<br><i>Hinnat tiedossa ${dayWord(last.start)} klo ${hm(endOf(last))} asti – ehdotus voi muuttua, kun huomisen hinnat julkaistaan klo ${PUBLISH_HOUR}.</i>`;
   }
-  document.getElementById("best-sub").innerHTML = sub;
+  $("best-sub").innerHTML = sub;
 }
-
 
 // ---------- Liikennevalo ----------
 function renderLight() {
@@ -417,9 +422,9 @@ function renderLight() {
     light.setAttribute("aria-label", "Liikennevalo: ei hintatietoa");
     return;
   }
-  // Valon perusteena oleva hinta: nykyinen vartti tai aikapainotettu keskihinta seuraavalta ikkunalta
-  const win = windowHours > 0 ? windowStats(now, windowHours) : null;
-  const shown = win ? win.avg : cur.price;
+  // Valon perusteena on seuraavan ikkunan aikapainotettu keskihinta
+  const win = windowStats(now, windowHours);
+  const shown = win.avg;
   const c = colorFor(shown);
   lamps[c].classList.add("on");
 
@@ -427,27 +432,21 @@ function renderLight() {
   if (shown > WARN_RED) warn = "red"; else if (shown > WARN_YELLOW) warn = "yellow";
   if (warn) {
     lampRed.classList.add("warn-" + warn);
-    const tri = document.getElementById("warn-tri");
+    const tri = $("warn-tri");
     const ink = warn === "red" ? "#ffffff" : "#111111";
     tri.setAttribute("fill", warn === "red" ? "#d40000" : "#ffd400");
     tri.setAttribute("stroke", warn === "red" ? "#ffffff" : "#111111");
-    document.getElementById("warn-bar").setAttribute("fill", ink);
-    document.getElementById("warn-dot").setAttribute("fill", ink);
+    $("warn-bar").setAttribute("fill", ink);
+    $("warn-dot").setAttribute("fill", ink);
   }
 
   nowValue.textContent = fmt(shown);
   nowValue.style.color = COLORS[c];
-  if (win) {
-    const short = win.coveredH < windowHours - 0.01;
-    nowLabel.textContent = `Keskihinta ${hm(now)}–${hm(win.end)}` + (short ? ` (hintoja vain ${fmtH(win.coveredH)})` : "");
-    const hs = hourStats(now, win.end);
-    nextLabel.innerHTML = `Nyt ${fmt(cur.price)} snt` + (hs ? `<br>` +
-      `Halvin tunti ${hourRange(hs.min)}: ${fmt(hs.min.avg)} snt · kallein ${hourRange(hs.max)}: ${fmt(hs.max.avg)} snt` : "");
-  } else {
-    nowLabel.textContent = `Nyt ${hm(cur.start)}–${hm(new Date(cur.end.getTime() + 1))}`;
-    const nxt = prices.find(p => p.start > cur.start);
-    nextLabel.textContent = nxt ? `Seuraava vartti ${hm(nxt.start)}: ${fmt(nxt.price)} snt` : "";
-  }
+  const short = win.coveredH < windowHours - 0.01;
+  nowLabel.textContent = `Keskihinta ${hm(now)}–${hm(win.end)}` + (short ? ` (hintoja vain ${fmtH(win.coveredH)})` : "");
+  const hs = hourStats(now, win.end);
+  nextLabel.innerHTML = `Nyt ${fmt(cur.price)} snt` + (hs ? `<br>` +
+    `Halvin tunti ${hourRange(hs.min)}: ${fmt(hs.min.avg)} snt · kallein ${hourRange(hs.max)}: ${fmt(hs.max.avg)} snt` : "");
   const names = { green: "vihreä", yellow: "keltainen", red: "punainen" };
   light.setAttribute("aria-label", `Liikennevalo ${names[c]}${warn ? ", " + names[warn] + " varoituskolmio" : ""}, ${fmt(cur.price)} snt/kWh`);
 }
@@ -456,11 +455,11 @@ function renderLight() {
 // data: kuluva vartti ja siitä eteenpäin. pending: huomisen hinnat puuttuvat, joten niiden paikalle tulee laskuri.
 function renderChart(el, data, pending) {
   if (!data.length) { el.innerHTML = '<p class="error">Ei hintatietoja.</p>'; return; }
-  // Piirretään todellisessa pikselikoossa (1 yksikkö = 1 px), jolloin kaavio täyttää kortin eikä venytä tekstiä
+  // Piirretään todellisessa pikselikoossa (1 yksikkö = 1 px), jolloin graafi täyttää kortin eikä venytä tekstiä
   const dpr = window.devicePixelRatio || 1;
   const snap = v => Math.round(v * dpr) / dpr;           // pyöristys laitepikseliin
   const box = el.getBoundingClientRect();
-  // Kaavion koko ja sijainti pyöristetään laitepikseleihin, jotta pylväiden reunat osuvat pikseleiden rajoille
+  // Graafin koko ja sijainti pyöristetään laitepikseleihin, jotta pylväiden reunat osuvat pikseleiden rajoille
   const offX = snap(box.left) - box.left, offY = snap(box.top) - box.top;
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const W = snap(box.width) || 900, H = snap(box.height) || 260;
@@ -473,7 +472,7 @@ function renderChart(el, data, pending) {
   // Pylväät täyttävät koko kaavion leveyden; jokaisen pylvään reunat pyöristetään laitepikseleihin (teräväreunaiset)
   const n = data.length;
   const bw = (W - L - R) / (pending ? n + 96 : n);   // laskurille varataan huomisen 96 vartin tila
-  const gapDev = bw * dpr >= 6 ? 2 : 1;                   // pylväiden väli laitepikseleinä
+  const gapDev = bw * dpr >= 6 ? 2 : 1;               // pylväiden väli laitepikseleinä
   const now = new Date();
 
   // Y-akselin askel
@@ -487,32 +486,25 @@ function renderChart(el, data, pending) {
   }
   data.forEach((d, i) => {
     const t = hel(d.start);
-    if (t.m === 0 && t.h % 3 === 0) s += `<text x="${L + i * bw}" y="${H - rem * .45}" text-anchor="middle">${String(t.h).padStart(2, "0")}</text>`;
+    if (t.m === 0 && t.h % 3 === 0) s += `<text x="${L + i * bw}" y="${H - rem * .45}" text-anchor="middle">${pad(t.h)}</text>`;
   });
   s += `</g>`;
   // Kynnysviivat
   s += `<line class="thr" x1="${L}" x2="${W - R}" y1="${y(GREEN_MAX)}" y2="${y(GREEN_MAX)}" stroke="${COLORS.green}"/>`;
   s += `<line class="thr" x1="${L}" x2="${W - R}" y1="${y(YELLOW_MAX)}" y2="${y(YELLOW_MAX)}" stroke="${COLORS.yellow}"/>`;
-  // Valittu aikaikkuna (nykyhetkestä eteenpäin) korostetaan taustalla, myös huomisen graafissa
-  if (windowHours > 0) {
-    const wEnd = now.getTime() + windowHours * 3600000;
-    const idx = data.map((d, i) => (d.end >= now && d.start.getTime() < wEnd) ? i : -1).filter(i => i >= 0);
-    if (idx.length) {
-      const x0 = L + idx[0] * bw, x1 = L + (idx[idx.length - 1] + 1) * bw;
-      s += `<rect x="${x0}" y="${T}" width="${x1 - x0}" height="${H - T - B}" fill="#ffffff" opacity="0.09"/>`;
-    }
-  }
-  // Halvin aloitusikkuna: katkoviivakehys
-  if (best) {
-    const idx = data.map((d, i) => (d.end >= best.start && d.start < best.end) ? i : -1).filter(i => i >= 0);
-    if (idx.length) {
-      const x0 = L + idx[0] * bw, x1 = L + (idx[idx.length - 1] + 1) * bw;
-      s += `<rect x="${x0}" y="${T}" width="${x1 - x0}" height="${H - T - B}" fill="rgba(34,197,94,.10)" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`;
-    }
-  }
+  // Aikajakson tausta niiden pylväiden kohdalle, jotka osuvat jaksoon [from, to)
+  const band = (from, to, attrs) => {
+    const idx = data.map((d, i) => (d.end >= from && d.start < to) ? i : -1).filter(i => i >= 0);
+    if (!idx.length) return;
+    const x0 = L + idx[0] * bw, x1 = L + (idx[idx.length - 1] + 1) * bw;
+    s += `<rect x="${x0}" y="${T}" width="${x1 - x0}" height="${H - T - B}" ${attrs}/>`;
+  };
+  // Valon jakso (nykyhetkestä eteenpäin) vaaleana taustana, halvin aloitusjakso katkoviivakehyksenä
+  band(now, new Date(now.getTime() + windowHours * 3600000), 'fill="#ffffff" opacity="0.09"');
+  if (best) band(best.start, best.end, 'fill="rgba(34,197,94,.10)" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="5 4"');
   // Vuorokauden vaihtumiskohta
   const midnight = data.findIndex(d => hel(d.start).date !== hel(data[0].start).date);
-  if (midnight > 0 && !pending) s += `<line x1="${L + midnight * bw}" x2="${L + midnight * bw}" y1="${T}" y2="${H - B}" stroke="#8b96a1" stroke-dasharray="3 3"/>`;
+  if (midnight > 0) s += `<line x1="${L + midnight * bw}" x2="${L + midnight * bw}" y1="${T}" y2="${H - B}" stroke="#8b96a1" stroke-dasharray="3 3"/>`;
   // Pylväät
   const zero = y(0);
   data.forEach((d, i) => {
@@ -521,7 +513,8 @@ function renderChart(el, data, pending) {
     const bx0 = snap(L + i * bw), bx1 = snap(L + (i + 1) * bw);
     s += `<rect data-i="${i}" x="${bx0 + Math.floor(gapDev / 2) / dpr}" y="${top}" width="${Math.max(1 / dpr, bx1 - bx0 - gapDev / dpr)}" height="${h}" fill="${COLORS[colorFor(d.price)]}"/>`;
   });
-  s += `<rect id="hover" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/>`;
+  // Läpinäkyvä pinta, jotta työkaluvihje toimii myös pylväiden välissä
+  s += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/>`;
   s += `</svg><div class="tooltip"></div>`;
   if (pending) {
     const x = offX + L + n * bw;
@@ -539,7 +532,7 @@ function renderChart(el, data, pending) {
     const i = Math.floor((px - L) / bw);
     if (i < 0 || i >= n) { tip.style.display = "none"; return; }
     const d = data[i];
-    tip.innerHTML = `${hm(d.start)}–${hm(new Date(d.end.getTime() + 1))}  <b>${fmt(d.price)}</b> snt`;
+    tip.innerHTML = `${hm(d.start)}–${hm(endOf(d))}  <b>${fmt(d.price)}</b> snt`;
     tip.style.left = ((L + i * bw + bw / 2) / W * rect.width) + "px";
     tip.style.top = (y(Math.max(d.price, 0)) / H * rect.height) + "px";
     tip.style.display = "block";
@@ -552,17 +545,15 @@ function renderChart(el, data, pending) {
 let countdownTimer = null;
 function renderCountdown() {
   const t = hel(new Date());
-  const secs = 14 * 3600 - (t.h * 3600 + t.m * 60 + t.s);
+  const secs = PUBLISH_HOUR * 3600 - (t.h * 3600 + t.m * 60 + t.s);
   const el = $("countdown");
   if (!el) return;
+  const title = `<div class="title">Huomisen hinnat julkaistaan klo ${PUBLISH_HOUR}.00</div>`;
   if (secs > 0) {
     const h = Math.floor(secs / 3600), m = Math.floor(secs % 3600 / 60), s = secs % 60;
-    const pad = x => String(x).padStart(2, "0");
-    el.innerHTML = `<div class="title">Huomisen hinnat julkaistaan klo 14.00</div>
-      <div class="clock">${pad(h)}:${pad(m)}:${pad(s)}</div><div class="sub">aikaa julkaisuun</div>`;
+    el.innerHTML = title + `<div class="clock">${pad(h)}:${pad(m)}:${pad(s)}</div><div class="sub">aikaa julkaisuun</div>`;
   } else {
-    el.innerHTML = `<div class="title">Huomisen hinnat julkaistaan klo 14.00</div>
-      <div class="clock">⏳</div><div class="sub">Odotetaan hintojen julkaisua – sivu päivittyy automaattisesti</div>`;
+    el.innerHTML = title + `<div class="clock">⏳</div><div class="sub">Odotetaan hintojen julkaisua – sivu päivittyy automaattisesti</div>`;
   }
 }
 
@@ -601,14 +592,6 @@ function render() {
   updated.textContent = lastFetchOk ? "päivitetty " + lastFetchOk.toLocaleTimeString("fi-FI", { timeZone: TZ }) : "";
 }
 
-const $ = id => document.getElementById(id);
-const light = $("light"), lampRed = $("lamp-red"), lampYellow = $("lamp-yellow"), lampGreen = $("lamp-green");
-const nowValue = $("now-value"), nowLabel = $("now-label"), nextLabel = $("next-label");
-const chart = $("chart"), todayStats = $("today-stats"), todayTitle = $("today-title");
-const tomorrowStats = $("tomorrow-stats"), tomorrowTitle = $("tomorrow-title");
-const updated = $("updated");
-
-
 // Piirrä graafi uudelleen, kun sen tila muuttuu (täysnäyttö, kääntö, otsikon rivittyminen)
 let resizeTimer = null;
 function redrawSoon() {
@@ -618,13 +601,54 @@ function redrawSoon() {
 window.addEventListener("resize", redrawSoon);
 if (window.ResizeObserver) new ResizeObserver(redrawSoon).observe(chart);
 
+// ---------- Hintarajojen säätö ----------
+const modal = $("modal");
+
+function showLimits() {
+  for (const el of document.querySelectorAll("[data-limit]"))
+    el.textContent = limits[el.dataset.limit].toLocaleString("fi-FI");
+  for (const input of modal.querySelectorAll("input")) input.value = limits[input.dataset.key];
+}
+
+function applyLimits(l) {
+  useLimits(l);
+  showLimits();
+  lastChartKey = "";                 // graafin värit ja rajaviivat piirretään uudelleen
+  if (prices.length) render();
+}
+
+// Muut rajat siirtyvät tarvittaessa mukana, jotta järjestys pysyy nousevana
+function setLimit(key, value) {
+  if (!Number.isFinite(value)) return showLimits();
+  const v = Math.round(Math.min(500, Math.max(0, value)) * 10) / 10;
+  const at = LIMIT_KEYS.indexOf(key), l = Object.assign({}, limits);
+  l[key] = v;
+  LIMIT_KEYS.forEach((k, i) => { if (i < at) l[k] = Math.min(l[k], v); if (i > at) l[k] = Math.max(l[k], v); });
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(l)); } catch (e) { /* ei tallennu, mutta toimii */ }
+  applyLimits(l);
+}
+
+$("legend").addEventListener("click", () => { showLimits(); modal.hidden = false; });
+$("legend").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("legend").click(); } });
+$("limits-close").onclick = () => { modal.hidden = true; };
+modal.addEventListener("click", e => { if (e.target === modal) modal.hidden = true; });
+document.addEventListener("keydown", e => { if (e.key === "Escape") modal.hidden = true; });
+for (const b of modal.querySelectorAll("button[data-step]"))
+  b.onclick = () => setLimit(b.dataset.key, limits[b.dataset.key] + Number(b.dataset.step));
+for (const input of modal.querySelectorAll("input"))
+  input.addEventListener("change", () => setLimit(input.dataset.key, parseFloat(input.value)));
+$("limits-reset").onclick = () => {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ei tallennusta */ }
+  applyLimits(Object.assign({}, DEFAULT_LIMITS));
+};
+showLimits();
 
 load();
 setInterval(() => { if (!covered() && Date.now() >= nextTry) load(); }, 60 * 1000);
 setInterval(render, 10 * 1000);   // päivitä valo vartin vaihtuessa
 
 // Täysnäyttöpainike (tablettiasennus)
-document.getElementById("fs-btn").onclick = () => {
+$("fs-btn").onclick = () => {
   const e = document.documentElement;
   (e.requestFullscreen || e.webkitRequestFullscreen).call(e);
 };

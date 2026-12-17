@@ -2,7 +2,8 @@
 """Sähkövalo – pörssisähkön liikennevalo.
 
 Pieni palvelin ilman ulkoisia riippuvuuksia (vain Python 3 -standardikirjasto).
-Tarjoilee web-sivun ja hakee hinnat api.porssisahko.net-palvelusta välimuistin kautta.
+Tarjoilee web-sivun ja hakee hinnat api.porssisahko.net-palvelusta (varalla Elering)
+ja pitää ne muistissa, jottei rajapintaa kysytä turhaan.
 
 Käyttö:  python3 server.py [--host 0.0.0.0] [--port 8080]
 """
@@ -125,6 +126,10 @@ def get_prices() -> bytes:
 
 
 class Handler(SimpleHTTPRequestHandler):
+    # Tiedostotyypit kiinteästi: Windowsissa .js tulisi muuten text/plain-tyyppinä, jolloin selain hylkää service workerin
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
+                      ".js": "text/javascript", ".json": "application/json", ".html": "text/html; charset=utf-8"}
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(STATIC_DIR), **kwargs)
 
